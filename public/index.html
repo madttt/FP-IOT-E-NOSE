@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Nose 4-MQ Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --mq2: #f97316;
+      --mq3: #38bdf8;
+      --mq8: #22c55e;
+      --mq4: #c084fc;
+      --danger: #ef4444;
+      --success: #10b981;
+      --primary: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .status-pill.connected {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .status-pill.connected .dot {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .status-pill.sim {
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .status-pill.sim .dot {
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    button:hover, .btn:hover { filter: brightness(1.12); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-success {
+      background: #059669;
+      border-color: #10b981;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    /* Controls Bar */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 18px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    label.inline {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="text"], input[type="number"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      border-color: #3b82f6;
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip:hover { color: var(--text); border-color: #475569; }
+
+    .storage-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(37, 99, 235, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+    }
+
+    .storage-badge strong {
+      color: #60a5fa;
+      font-size: 0.98rem;
+    }
+
+    /* Sensor Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent, #3b82f6);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .card-value {
+      font-size: 2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin: 4px 0 8px;
+    }
+
+    .card-value span {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+
+    .bar-bg {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Grid: Chart + Side Panel */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 16px;
+    }
+
+    @media (max-width: 1040px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .legend-item.hidden-series {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 320px;
+    }
+
+    canvas#sensorChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 10px;
+      background: #0a101f;
+      border: 1px solid #1e293b;
+    }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.78rem;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 10;
+      min-width: 170px;
+    }
+
+    /* Relay & Serial Log */
+    .relay-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .relay-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .relay-row input {
+      width: 72px;
+      text-align: center;
+    }
+
+    .serial-log {
+      background: #070c17;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      height: 185px;
+      overflow-y: auto;
+      font-family: Consolas, 'Cascadia Mono', monospace;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .serial-log .log-info { color: #38bdf8; }
+    .serial-log .log-err { color: #f87171; }
+    .serial-log .log-ok { color: #34d399; }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #162033;
+      color: #cbd5e1;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #1a2438;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover { background: rgba(51, 65, 85, 0.35); }
+
+    .badge-on {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    .badge-off {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.14);
+      color: #94a3b8;
+    }
+
+    .banner-warn {
+      display: none;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>E-Nose 4-MQ Monitoring Dashboard</h1>
+        <p>ESP32-C3 SuperMini • ADS1115 (0x48 &amp; 0x49) • Penyimpanan Permanen &amp; Ekspor CSV</p>
+      </div>
+      <div class="actions">
+        <div id="statusPill" class="status-pill">
+          <span class="dot"></span>
+          <span id="statusText">Terputus</span>
+        </div>
+        <button id="btnConnect" class="btn-primary">🔌 Hubungkan ESP32 (COM)</button>
+        <button id="btnSim">🧪 Mode Simulasi</button>
+        <a id="btnExport" class="btn btn-success" href="/api/export.csv">⬇️ Ekspor CSV</a>
+      </div>
+    </header>
+
+    <div id="serialWarn" class="banner-warn">
+      Browser ini belum mendukung Web Serial API. Buka dashboard ini menggunakan <strong>Google Chrome</strong> atau <strong>Microsoft Edge</strong> di alamat <code>http://localhost:3000</code> agar bisa langsung terhubung ke port COM ESP32.
+    </div>
+
+    <!-- Controls & Storage -->
+    <section class="control-bar">
+      <div class="control-group">
+        <label class="inline" for="sampleLabel">Label Sampel:</label>
+        <input id="sampleLabel" type="text" value="Udara Bersih" placeholder="Misal: Alkohol / Gas / Kopi" style="width: 175px;" />
+        <span class="chip" data-label="Udara Bersih">Udara Bersih</span>
+        <span class="chip" data-label="Uji Alkohol">Uji Alkohol</span>
+        <span class="chip" data-label="Uji Gas LPG">Uji Gas LPG</span>
+        <span class="chip" data-label="Uji Asap">Uji Asap</span>
+        <label class="inline" style="margin-left: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+          <input id="chkRecord" type="checkbox" checked /> Rekam Otomatis
+        </label>
+      </div>
+
+      <div class="control-group">
+        <div class="storage-badge" title="Tersimpan permanen di data/enose_data.json & data/enose_log.csv">
+          <span>💾 Penyimpanan:</span>
+          <strong id="totalCount">0 baris</strong>
+        </div>
+        <button id="btnRefresh" class="btn-sm" title="Muat ulang dari penyimpanan server">🔄 Refresh</button>
+        <button id="btnClear" class="btn-sm btn-danger" title="Hapus semua data pengamatan">🗑️ Reset Data</button>
+      </div>
+    </section>
+
+    <!-- 4 Sensor Cards -->
+    <section class="cards">
+      <div class="card" style="--accent: var(--mq2);">
+        <div class="card-head">
+          <span class="card-title">MQ-2 (S3)</span>
+          <span class="card-sub">LPG / Asap • ADC1 A2</span>
+        </div>
+        <div class="card-value"><span id="val-mq2" style="font-size:inherit;color:var(--text);margin:0;">--</span><span>V</span></div>
+        <div class="bar-bg"><div id="bar-mq2" class="bar-fill"></div></div>
+        <div class="card-meta"><span id="min-mq2">Min: --</span><span id="max-mq2">Max: --</span></div>
+      </div>
+
+      <div class="card" style="--accent: var(--mq3);">
+        <div class="card-head">
+          <span class="card-title">MQ-3 (S4)</span>
+          <span class="card-sub">Alkohol • ADC1 A3</span>
+        </div>
+        <div class="card-value"><span id="val-mq3" style="font-size:inherit;color:var(--text);margin:0;">--</span><span>V</span></div>
+        <div class="bar-bg"><div id="bar-mq3" class="bar-fill"></div></div>
+        <div class="card-meta"><span id="min-mq3">Min: --</span><span id="max-mq3">Max: --</span></div>
+      </div>
+
+      <div class="card" style="--accent: var(--mq8);">
+        <div class="card-head">
+          <span class="card-title">MQ-8 (S5)</span>
+          <span class="card-sub">Hidrogen (H2) • ADC2 A0</span>
+        </div>
+        <div class="card-value"><span id="val-mq8" style="font-size:inherit;color:var(--text);margin:0;">--</span><span>V</span></div>
+        <div class="bar-bg"><div id="bar-mq8" class="bar-fill"></div></div>
+        <div class="card-meta"><span id="min-mq8">Min: --</span><span id="max-mq8">Max: --</span></div>
+      </div>
+
+      <div class="card" style="--accent: var(--mq4);">
+        <div class="card-head">
+          <span class="card-title">MQ-4 (S6)</span>
+          <span class="card-sub">Metana (CH4) • ADC2 A1</span>
+        </div>
+        <div class="card-value"><span id="val-mq4" style="font-size:inherit;color:var(--text);margin:0;">--</span><span>V</span></div>
+        <div class="bar-bg"><div id="bar-mq4" class="bar-fill"></div></div>
+        <div class="card-meta"><span id="min-mq4">Min: --</span><span id="max-mq4">Max: --</span></div>
+      </div>
+    </section>
+
+    <!-- Chart + Relay/Serial -->
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📈 Grafik Tegangan Sensor Real-Time</div>
+          <div class="control-group">
+            <select id="chartWindow">
+              <option value="30">30 data terakhir</option>
+              <option value="60" selected>60 data terakhir</option>
+              <option value="200">200 data terakhir</option>
+              <option value="0">Semua data</option>
+            </select>
+            <select id="yScaleMode">
+              <option value="fixed" selected>Skala 0 – 5 V</option>
+              <option value="auto">Skala Otomatis</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="legend" id="chartLegend">
+          <div class="legend-item" data-key="mq2"><span class="swatch" style="background:var(--mq2)"></span>MQ-2 (S3)</div>
+          <div class="legend-item" data-key="mq3"><span class="swatch" style="background:var(--mq3)"></span>MQ-3 (S4)</div>
+          <div class="legend-item" data-key="mq8"><span class="swatch" style="background:var(--mq8)"></span>MQ-8 (S5)</div>
+          <div class="legend-item" data-key="mq4"><span class="swatch" style="background:var(--mq4)"></span>MQ-4 (S6)</div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="sensorChart"></canvas>
+          <div id="chartTooltip" class="tooltip"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">⚡ Kontrol Relay &amp; Log Serial</div>
+        <div class="relay-box">
+          <div class="relay-row">
+            <label class="inline" for="relayPinInput">GPIO Relay:</label>
+            <input id="relayPinInput" type="number" min="0" max="21" value="5" />
+            <button id="btnRelayOn" class="btn-sm btn-success">ON</button>
+            <button id="btnRelayOff" class="btn-sm btn-danger">OFF</button>
+          </div>
+          <button id="btnScanRelay" class="btn-sm">🔍 Scan Pin Relay Otomatis</button>
+          <p style="font-size:0.76rem;color:var(--muted);">
+            Tutup <strong>Serial Monitor</strong> di Arduino IDE sebelum klik <em>Hubungkan ESP32</em> agar port COM tidak bentrok.
+          </p>
+        </div>
+
+        <div class="panel-title" style="font-size:0.88rem;margin-top:4px;">Log Serial</div>
+        <div id="serialLog" class="serial-log">Menunggu koneksi ESP32 atau Mode Simulasi...</div>
+      </div>
+    </section>
+
+    <!-- Observation Table -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📋 Tabel Data Pengamatan (<span id="tableInfo">0 data</span>)</div>
+        <span style="font-size:0.78rem;color:var(--muted);">File penyimpanan: <code>data/enose_data.json</code> &amp; <code>data/enose_log.csv</code></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Waktu</th>
+              <th>Label Sampel</th>
+              <th style="color:var(--mq2);">MQ-2 (S3)</th>
+              <th style="color:var(--mq3);">MQ-3 (S4)</th>
+              <th style="color:var(--mq8);">MQ-8 (S5)</th>
+              <th style="color:var(--mq4);">MQ-4 (S6)</th>
+              <th>Relay</th>
+              <th>Sumber</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data pengamatan tersimpan.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ===================== STATE =====================
+    let allReadings = [];
+    let totalStored = 0;
+    let serialPort = null;
+    let serialReader = null;
+    let serialWriter = null;
+    let isSerialConnected = false;
+    let simTimer = null;
+    let relayStateLocal = false;
+
+    const visibleSeries = { mq2: true, mq3: true, mq8: true, mq4: true };
+    const SERIES_META = [
+      { key: 'mq2', label: 'MQ-2 (S3)', color: '#f97316' },
+      { key: 'mq3', label: 'MQ-3 (S4)', color: '#38bdf8' },
+      { key: 'mq8', label: 'MQ-8 (S5)', color: '#22c55e' },
+      { key: 'mq4', label: 'MQ-4 (S6)', color: '#c084fc' }
+    ];
+
+    // Buffer untuk parser kompatibel sketch versi lama ([S3]..[S6])
+    let legacyBuf = {};
+
+    // ===================== DOM =====================
+    const elStatusPill = document.getElementById('statusPill');
+    const elStatusText = document.getElementById('statusText');
+    const elBtnConnect = document.getElementById('btnConnect');
+    const elBtnSim = document.getElementById('btnSim');
+    const elSampleLabel = document.getElementById('sampleLabel');
+    const elChkRecord = document.getElementById('chkRecord');
+    const elTotalCount = document.getElementById('totalCount');
+    const elTableInfo = document.getElementById('tableInfo');
+    const elTableBody = document.getElementById('tableBody');
+    const elSerialLog = document.getElementById('serialLog');
+    const elChartWindow = document.getElementById('chartWindow');
+    const elYScaleMode = document.getElementById('yScaleMode');
+    const canvas = document.getElementById('sensorChart');
+    const ctx = canvas.getContext('2d');
+    const tooltip = document.getElementById('chartTooltip');
+
+    if (!('serial' in navigator)) {
+      document.getElementById('serialWarn').style.display = 'block';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function appendLog(msg, cls = '') {
+      const line = document.createElement('div');
+      if (cls) line.className = cls;
+      const now = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      line.textContent = `[${now}] ${msg}`;
+      elSerialLog.appendChild(line);
+      while (elSerialLog.childNodes.length > 120) {
+        elSerialLog.removeChild(elSerialLog.firstChild);
+      }
+      elSerialLog.scrollTop = elSerialLog.scrollHeight;
+    }
+
+    function setStatus(mode, text) {
+      elStatusPill.className = 'status-pill' + (mode ? ' ' + mode : '');
+      elStatusText.textContent = text;
+    }
+
+    // ===================== STORAGE API =====================
+    async function loadFromStorage(notify = false) {
+      try {
+        const res = await fetch('/api/readings');
+        const data = await res.json();
+        allReadings = data.readings || [];
+        totalStored = data.totalCount || 0;
+        updateAllViews();
+        if (notify) showToast(`Data dimuat dari penyimpanan (${totalStored} baris)`);
+      } catch (err) {
+        appendLog('Gagal memuat penyimpanan: ' + err.message, 'log-err');
+      }
+    }
+
+    async function saveReadingToStorage(sample) {
+      if (!elChkRecord.checked) {
+        // Tetap tampilkan sementara di UI tanpa simpan
+        const tempEntry = {
+          id: totalStored + 1,
+          timestamp: new Date().toLocaleTimeString('id-ID', { hour12: false }),
+          ...sample
+        };
+        allReadings.push(tempEntry);
+        updateAllViews();
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/readings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sample)
+        });
+        const data = await res.json();
+        if (data.ok && data.entry) {
+          allReadings.push(data.entry);
+          totalStored = data.totalCount;
+          updateAllViews();
+        }
+      } catch (err) {
+        appendLog('Gagal simpan ke server: ' + err.message, 'log-err');
+      }
+    }
+
+    async function clearStorage() {
+      if (!confirm('Hapus semua data pengamatan dari penyimpanan?')) return;
+      try {
+        await fetch('/api/readings', { method: 'DELETE' });
+        allReadings = [];
+        totalStored = 0;
+        updateAllViews();
+        showToast('Semua data penyimpanan telah direset.');
+        appendLog('Penyimpanan direset (0 baris).', 'log-info');
+      } catch (err) {
+        showToast('Gagal mereset data.');
+      }
+    }
+
+    // ===================== UI UPDATES =====================
+    function updateCards() {
+      const latest = allReadings[allReadings.length - 1];
+      SERIES_META.forEach(({ key }) => {
+        const valEl = document.getElementById('val-' + key);
+        const barEl = document.getElementById('bar-' + key);
+        const minEl = document.getElementById('min-' + key);
+        const maxEl = document.getElementById('max-' + key);
+
+        if (!latest) {
+          valEl.textContent = '--';
+          barEl.style.width = '0%';
+          minEl.textContent = 'Min: --';
+          maxEl.textContent = 'Max: --';
+          return;
+        }
+
+        const v = Number(latest[key]);
+        valEl.textContent = v.toFixed(3);
+        const pct = Math.max(0, Math.min(100, (v / 5.0) * 100));
+        barEl.style.width = pct.toFixed(1) + '%';
+
+        let minV = Infinity, maxV = -Infinity;
+        for (const r of allReadings) {
+          const rv = Number(r[key]);
+          if (rv < minV) minV = rv;
+          if (rv > maxV) maxV = rv;
+        }
+        minEl.textContent = `Min: ${minV.toFixed(3)}V`;
+        maxEl.textContent = `Max: ${maxV.toFixed(3)}V`;
+      });
+    }
+
+    function updateTable() {
+      elTotalCount.textContent = `${totalStored} baris`;
+      const visibleCount = Math.min(allReadings.length, 150);
+      elTableInfo.textContent = totalStored > visibleCount
+        ? `menampilkan ${visibleCount} terbaru dari ${totalStored} data`
+        : `${totalStored} data`;
+
+      if (allReadings.length === 0) {
+        elTableBody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data pengamatan tersimpan.</td></tr>';
+        return;
+      }
+
+      const slice = allReadings.slice(-150).reverse();
+      elTableBody.innerHTML = slice.map((r) => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.timestamp}</td>
+          <td>${escapeHtml(r.label)}</td>
+          <td style="color:var(--mq2);font-weight:600;">${Number(r.mq2).toFixed(3)} V</td>
+          <td style="color:var(--mq3);font-weight:600;">${Number(r.mq3).toFixed(3)} V</td>
+          <td style="color:var(--mq8);font-weight:600;">${Number(r.mq8).toFixed(3)} V</td>
+          <td style="color:var(--mq4);font-weight:600;">${Number(r.mq4).toFixed(3)} V</td>
+          <td><span class="${r.relay ? 'badge-on' : 'badge-off'}">${r.relay ? 'ON' : 'OFF'}</span></td>
+          <td style="color:var(--muted);">${escapeHtml(r.source || 'ESP32')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateAllViews() {
+      updateCards();
+      updateTable();
+      drawChart();
+    }
+
+    // ===================== PURE CANVAS CHART =====================
+    let chartPoints = [];
+    let chartPad = { top: 20, right: 20, bottom: 34, left: 52 };
+    let hoverIdx = -1;
+
+    function getChartData() {
+      const win = Number(elChartWindow.value);
+      return win > 0 ? allReadings.slice(-win) : allReadings;
+    }
+
+    function drawChart() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const W = rect.width;
+      const H = rect.height;
+      const pad = chartPad;
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const data = getChartData();
+      chartPoints = data;
+
+      // Determine Y bounds
+      let yMin = 0;
+      let yMax = 5.0;
+      if (elYScaleMode.value === 'auto' && data.length > 0) {
+        let lo = Infinity, hi = -Infinity;
+        for (const r of data) {
+          for (const s of SERIES_META) {
+            if (!visibleSeries[s.key]) continue;
+            const v = Number(r[s.key]);
+            if (v < lo) lo = v;
+            if (v > hi) hi = v;
+          }
+        }
+        if (lo < Infinity) {
+          const margin = Math.max(0.15, (hi - lo) * 0.15);
+          yMin = Math.max(0, lo - margin);
+          yMax = hi + margin;
+        }
+      }
+
+      // Horizontal Grid & Y Labels
+      ctx.font = '11px Segoe UI, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const ySteps = 5;
+      for (let i = 0; i <= ySteps; i++) {
+        const t = i / ySteps;
+        const y = pad.top + plotH * (1 - t);
+        const val = yMin + (yMax - yMin) * t;
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(val.toFixed(2) + 'V', pad.left - 8, y);
+      }
+
+      if (data.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '13px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Belum ada data. Hubungkan ESP32 atau aktifkan Mode Simulasi.', pad.left + plotW / 2, pad.top + plotH / 2);
+        return;
+      }
+
+      const xFor = (i) => data.length === 1
+        ? pad.left + plotW / 2
+        : pad.left + (i / (data.length - 1)) * plotW;
+      const yFor = (v) => pad.top + plotH * (1 - (v - yMin) / (yMax - yMin || 1));
+
+      // X axis time ticks
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px Segoe UI, sans-serif';
+      const xTicks = Math.min(6, data.length);
+      for (let t = 0; t < xTicks; t++) {
+        const idx = xTicks === 1 ? 0 : Math.round((t / (xTicks - 1)) * (data.length - 1));
+        const x = xFor(idx);
+        const lbl = String(data[idx].timestamp).split(' ').pop();
+        ctx.fillText(lbl, x, H - pad.bottom + 8);
+      }
+
+      // Draw each sensor line
+      for (const s of SERIES_META) {
+        if (!visibleSeries[s.key]) continue;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        data.forEach((r, i) => {
+          const x = xFor(i);
+          const y = yFor(Number(r[s.key]));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Draw dot on latest point
+        const lastIdx = data.length - 1;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(xFor(lastIdx), yFor(Number(data[lastIdx][s.key])), 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Hover crosshair
+      if (hoverIdx >= 0 && hoverIdx < data.length) {
+        const hx = xFor(hoverIdx);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.top);
+        ctx.lineTo(hx, pad.top + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const r = data[hoverIdx];
+        for (const s of SERIES_META) {
+          if (!visibleSeries[s.key]) continue;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(hx, yFor(Number(r[s.key])), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (chartPoints.length === 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const plotW = rect.width - chartPad.left - chartPad.right;
+      const ratio = Math.max(0, Math.min(1, (mx - chartPad.left) / (plotW || 1)));
+      hoverIdx = Math.round(ratio * (chartPoints.length - 1));
+      const r = chartPoints[hoverIdx];
+      drawChart();
+
+      tooltip.innerHTML = `
+        <div style="font-weight:700;margin-bottom:4px;color:#e2e8f0;">#${r.id} • ${r.timestamp}</div>
+        <div style="color:#94a3b8;margin-bottom:5px;">Label: ${escapeHtml(r.label)}</div>
+        <div style="color:var(--mq2);">MQ-2 (S3): <strong>${Number(r.mq2).toFixed(3)} V</strong></div>
+        <div style="color:var(--mq3);">MQ-3 (S4): <strong>${Number(r.mq3).toFixed(3)} V</strong></div>
+        <div style="color:var(--mq8);">MQ-8 (S5): <strong>${Number(r.mq8).toFixed(3)} V</strong></div>
+        <div style="color:var(--mq4);">MQ-4 (S6): <strong>${Number(r.mq4).toFixed(3)} V</strong></div>
+      `;
+      tooltip.style.display = 'block';
+      const tipX = mx + 14 + tooltip.offsetWidth > rect.width ? mx - tooltip.offsetWidth - 14 : mx + 14;
+      tooltip.style.left = Math.max(6, tipX) + 'px';
+      tooltip.style.top = '12px';
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      hoverIdx = -1;
+      tooltip.style.display = 'none';
+      drawChart();
+    });
+
+    window.addEventListener('resize', drawChart);
+
+    // ===================== SERIAL PARSER =====================
+    function processSerialLine(rawLine) {
+      const line = rawLine.trim();
+      if (!line) return;
+
+      // Format baru: DATA,mq2,mq3,mq8,mq4,relay
+      if (line.startsWith('DATA,')) {
+        const parts = line.split(',');
+        if (parts.length >= 5) {
+          const mq2 = parseFloat(parts[1]);
+          const mq3 = parseFloat(parts[2]);
+          const mq8 = parseFloat(parts[3]);
+          const mq4 = parseFloat(parts[4]);
+          const relay = parts[5] ? parts[5].trim() === '1' : relayStateLocal;
+          if (![mq2, mq3, mq8, mq4].some(Number.isNaN)) {
+            saveReadingToStorage({
+              label: elSampleLabel.value || 'Pengamatan',
+              mq2, mq3, mq8, mq4, relay,
+              source: 'ESP32'
+            });
+          }
+        }
+        return;
+      }
+
+      if (line.startsWith('INFO,')) {
+        appendLog(line.slice(5), 'log-info');
+        return;
+      }
+
+      // Kompatibilitas otomatis dengan sketch sebelumnya ([S3]..[S6])
+      const m2 = line.match(/MQ-2[^:]*:\s*([0-9.]+)/i);
+      const m3 = line.match(/MQ-3[^:]*:\s*([0-9.]+)/i);
+      const m8 = line.match(/MQ-8[^:]*:\s*([0-9.]+)/i);
+      const m4 = line.match(/MQ-4[^:]*:\s*([0-9.]+)/i);
+      if (m2) legacyBuf.mq2 = parseFloat(m2[1]);
+      if (m3) legacyBuf.mq3 = parseFloat(m3[1]);
+      if (m8) legacyBuf.mq8 = parseFloat(m8[1]);
+      if (m4) {
+        legacyBuf.mq4 = parseFloat(m4[1]);
+        if (legacyBuf.mq2 !== undefined && legacyBuf.mq3 !== undefined && legacyBuf.mq8 !== undefined) {
+          saveReadingToStorage({
+            label: elSampleLabel.value || 'Pengamatan',
+            mq2: legacyBuf.mq2,
+            mq3: legacyBuf.mq3,
+            mq8: legacyBuf.mq8,
+            mq4: legacyBuf.mq4,
+            relay: relayStateLocal,
+            source: 'ESP32'
+          });
+          legacyBuf = {};
+        }
+        return;
+      }
+
+      if (!line.startsWith('---') && !line.startsWith('HEADER,')) {
+        appendLog(line);
+      }
+    }
+
+    async function sendSerialCommand(cmd) {
+      if (!serialWriter) {
+        showToast('Hubungkan ESP32 terlebih dahulu!');
+        return;
+      }
+      try {
+        const encoder = new TextEncoder();
+        await serialWriter.write(encoder.encode(cmd + '\n'));
+        appendLog('>> ' + cmd, 'log-ok');
+      } catch (err) {
+        appendLog('Gagal kirim perintah: ' + err.message, 'log-err');
+      }
+    }
+
+    async function connectSerial() {
+      if (isSerialConnected) {
+        await disconnectSerial();
+        return;
+      }
+      if (!('serial' in navigator)) {
+        showToast('Gunakan Chrome atau Microsoft Edge untuk Web Serial.');
+        return;
+      }
+
+      stopSimulation();
+
+      try {
+        serialPort = await navigator.serial.requestPort();
+        await serialPort.open({ baudRate: 115200 });
+
+        isSerialConnected = true;
+        setStatus('connected', 'Terhubung ESP32 (115200)');
+        elBtnConnect.textContent = '⏹️ Putuskan ESP32';
+        appendLog('Berhasil terhubung ke port Serial ESP32-C3!', 'log-ok');
+        showToast('ESP32-C3 terhubung!');
+
+        serialWriter = serialPort.writable.getWriter();
+
+        const decoder = new TextDecoderStream();
+        serialPort.readable.pipeTo(decoder.writable).catch(() => {});
+        serialReader = decoder.readable.getReader();
+
+        let buffer = '';
+        while (isSerialConnected) {
+          const { value, done } = await serialReader.read();
+          if (done) break;
+          buffer += value;
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop();
+          for (const ln of lines) {
+            processSerialLine(ln);
+          }
+        }
+      } catch (err) {
+        if (err.name !== 'NotFoundError') {
+          appendLog('Koneksi serial gagal: ' + err.message, 'log-err');
+          showToast('Gagal buka port COM (pastikan Serial Monitor Arduino IDE ditutup).');
+        }
+        await disconnectSerial();
+      }
+    }
+
+    async function disconnectSerial() {
+      isSerialConnected = false;
+      try {
+        if (serialReader) { await serialReader.cancel(); serialReader.releaseLock(); }
+      } catch {}
+      try {
+        if (serialWriter) { serialWriter.releaseLock(); }
+      } catch {}
+      try {
+        if (serialPort) { await serialPort.close(); }
+      } catch {}
+      serialReader = null;
+      serialWriter = null;
+      serialPort = null;
+      elBtnConnect.textContent = '🔌 Hubungkan ESP32 (COM)';
+      if (!simTimer) setStatus('', 'Terputus');
+      appendLog('Koneksi serial diputus.', 'log-info');
+    }
+
+    // ===================== SIMULATION MODE =====================
+    function toggleSimulation() {
+      if (simTimer) {
+        stopSimulation();
+        return;
+      }
+      if (isSerialConnected) disconnectSerial();
+      setStatus('sim', 'Mode Simulasi Aktif');
+      elBtnSim.textContent = '⏹️ Hentikan Simulasi';
+      appendLog('Mode simulasi dimulai (1 data/detik).', 'log-info');
+
+      let step = 0;
+      const emitSim = () => {
+        step++;
+        const drift = Math.sin(step * 0.25) * 0.12;
+        saveReadingToStorage({
+          label: elSampleLabel.value || 'Simulasi',
+          mq2: +(2.74 + drift + (Math.random() - 0.5) * 0.04).toFixed(3),
+          mq3: +(3.78 + drift * 0.8 + (Math.random() - 0.5) * 0.04).toFixed(3),
+          mq8: +(2.73 - drift * 0.5 + (Math.random() - 0.5) * 0.03).toFixed(3),
+          mq4: +(2.66 + drift * 0.6 + (Math.random() - 0.5) * 0.03).toFixed(3),
+          relay: relayStateLocal,
+          source: 'Simulasi'
+        });
+      };
+      emitSim();
+      simTimer = setInterval(emitSim, 1000);
+    }
+
+    function stopSimulation() {
+      if (!simTimer) return;
+      clearInterval(simTimer);
+      simTimer = null;
+      elBtnSim.textContent = '🧪 Mode Simulasi';
+      if (!isSerialConnected) setStatus('', 'Terputus');
+      appendLog('Mode simulasi dihentikan.', 'log-info');
+    }
+
+    // ===================== EVENTS =====================
+    elBtnConnect.addEventListener('click', connectSerial);
+    elBtnSim.addEventListener('click', toggleSimulation);
+    document.getElementById('btnRefresh').addEventListener('click', () => loadFromStorage(true));
+    document.getElementById('btnClear').addEventListener('click', clearStorage);
+    elChartWindow.addEventListener('change', drawChart);
+    elYScaleMode.addEventListener('change', drawChart);
+
+    document.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        elSampleLabel.value = chip.dataset.label;
+      });
+    });
+
+    document.querySelectorAll('.legend-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        const key = item.dataset.key;
+        visibleSeries[key] = !visibleSeries[key];
+        item.classList.toggle('hidden-series', !visibleSeries[key]);
+        drawChart();
+      });
+    });
+
+    document.getElementById('btnRelayOn').addEventListener('click', () => {
+      const pin = Number(document.getElementById('relayPinInput').value);
+      relayStateLocal = true;
+      sendSerialCommand(`ON ${pin}`);
+    });
+
+    document.getElementById('btnRelayOff').addEventListener('click', () => {
+      const pin = Number(document.getElementById('relayPinInput').value);
+      relayStateLocal = false;
+      sendSerialCommand(`OFF ${pin}`);
+    });
+
+    document.getElementById('btnScanRelay').addEventListener('click', () => {
+      sendSerialCommand('SCAN_RELAY');
+    });
+
+    // Init
+    loadFromStorage(false);
+  </script>
+</body>
+</html>
