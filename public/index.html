@@ -3,1535 +3,797 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MONITORING DASHBOARD — Multi-Gas Sensor Monitoring</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>E-Nose — Monitor Kesegaran Telur</title>
   <style>
-    /* ========================================================================
-       Design Tokens — Warm Eggshell, Sage Green, Yolk Yellow & Terracotta
-       ======================================================================== */
     :root {
-      /* Exact Core Palette */
-      --yolk: #F2C14E;
-      --sage: #647A53;
-      --sage-hover: #526644;
-      --eggshell: #F8F5ED;
-      --beige: #E8DCC4;
-      --charcoal: #303B32;
-      --terracotta: #C96B54;
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-2: #EFEEE8;
+      --text: #20251F;
+      --text-2: #6A6D65;
+      --text-3: #6E716A;
+      --border: #E5E4DC;
+      --border-strong: #D3D1C6;
 
-      /* Supporting Neutrals & Semantic Accents */
-      --white: #FFFFFF;
-      --text-secondary: #73776D;
-      --text-muted: #96998F;
-      --border: #E5E0D5;
-      --warning: #D99A22;
-      --info: #6B91A5;
+      --olive: #596B45;
+      --olive-hover: #4A5939;
+      --olive-tint: #EDF0E6;
+      --amber: #D9A441;
+      --amber-tint: #FAF2E0;
+      --amber-ink: #85600F;
 
-      /* Sensor Series Colors (Harmonious & Distinguishable) */
-      --sensor-mq2: #C96B54;
-      --sensor-mq3: #6B91A5;
-      --sensor-mq4: #D99A22;
-      --sensor-mq8: #647A53;
+      --success: #3F7D58;
+      --success-tint: #E5F0E9;
+      --success-ink: #2F6446;
+      --warning: #B7791F;
+      --warning-tint: #FAF0DC;
+      --danger: #C45445;
+      --danger-tint: #F8E6E3;
+      --danger-ink: #A94236;
+      --info: #4D7183;
+      --info-tint: #E7EEF2;
 
-      /* Glassmorphism Tokens */
-      --glass-bg: rgba(248, 245, 237, 0.64);
-      --glass-bg-strong: rgba(255, 255, 255, 0.72);
-      --glass-bg-hover: rgba(255, 255, 255, 0.80);
-      --glass-border: rgba(255, 255, 255, 0.72);
-      --glass-border-outer: rgba(48, 59, 50, 0.08);
-      --glass-shadow: 0 10px 30px rgba(48, 59, 50, 0.07), 0 2px 6px rgba(48, 59, 50, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-      --glass-shadow-hover: 0 16px 38px rgba(48, 59, 50, 0.10), 0 4px 10px rgba(48, 59, 50, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --sensor-mq2: #C66B4E;
+      --sensor-mq3: #60869A;
+      --sensor-mq4: #D1A23C;
+      --sensor-mq8: #71845B;
 
-      /* Tints */
-      --tint-sage: rgba(100, 122, 83, 0.13);
-      --tint-sage-border: rgba(100, 122, 83, 0.34);
-      --tint-yolk: rgba(242, 193, 78, 0.22);
-      --tint-yolk-border: rgba(242, 193, 78, 0.72);
-      --tint-warning: rgba(217, 154, 34, 0.14);
-      --tint-warning-border: rgba(217, 154, 34, 0.38);
-      --tint-danger: rgba(201, 107, 84, 0.13);
-      --tint-danger-border: rgba(201, 107, 84, 0.38);
-      --tint-info: rgba(107, 145, 165, 0.14);
-      --tint-info-border: rgba(107, 145, 165, 0.36);
+      --font: ui-sans-serif, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
 
-      /* Typography & Scale */
-      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace;
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 22px;
-      --radius-pill: 999px;
-      --ease: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      --r-control: 6px;
+      --r-surface: 8px;
+      --shadow: 0 1px 2px rgba(32, 37, 31, 0.04), 0 6px 16px -6px rgba(32, 37, 31, 0.08);
+      --ease: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    /* ========================================================================
-       Base, Smooth Scroll & Dot-Grid Background Texture
-       ======================================================================== */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 24px;
-      font-size: 16px;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 
     body {
-      font-family: var(--font-sans);
-      color: var(--charcoal);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
       line-height: 1.5;
-      min-height: 100vh;
-      overflow-x: hidden;
-      background-color: var(--beige);
-      /* Layered dot-grid texture + subtle warm ambient washes for glassmorphism depth */
-      background-image:
-        radial-gradient(circle at 1px 1px, rgba(48, 59, 50, 0.14) 1.25px, transparent 0),
-        radial-gradient(circle at 12px 12px, rgba(100, 122, 83, 0.08) 1px, transparent 0),
-        radial-gradient(760px circle at 12% 8%, rgba(242, 193, 78, 0.24), transparent 62%),
-        radial-gradient(680px circle at 88% 18%, rgba(100, 122, 83, 0.18), transparent 60%),
-        radial-gradient(740px circle at 80% 78%, rgba(201, 107, 84, 0.15), transparent 62%),
-        radial-gradient(820px circle at 18% 84%, rgba(248, 245, 237, 0.65), transparent 65%),
-        linear-gradient(180deg, #E8DCC4 0%, #EFE6D5 42%, #F8F5ED 100%);
-      background-size:
-        22px 22px,
-        22px 22px,
-        100% 100%,
-        100% 100%,
-        100% 100%,
-        100% 100%,
-        100% 100%;
-      background-attachment: fixed;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
 
-    button, input, select {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.84em;
-      background: rgba(248, 245, 237, 0.85);
-      border: 1px solid var(--border);
-      padding: 1px 6px;
-      border-radius: 6px;
-      color: var(--charcoal);
-    }
+    ::selection { background: rgba(217, 164, 65, 0.32); color: var(--text); }
+    button, input, select { font: inherit; color: inherit; }
+    svg { flex-shrink: 0; }
+    [hidden] { display: none !important; }
 
     :focus-visible {
-      outline: 2px solid var(--sage);
+      outline: 2px solid var(--olive);
       outline-offset: 2px;
     }
 
-    /* Refined Custom Scrollbars */
-    ::-webkit-scrollbar {
-      width: 9px;
-      height: 9px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(232, 220, 196, 0.45);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(100, 122, 83, 0.38);
-      border-radius: var(--radius-pill);
-      border: 2px solid transparent;
-      background-clip: padding-box;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(82, 102, 68, 0.62);
-      border: 2px solid transparent;
-      background-clip: padding-box;
+    * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 4px;
     }
 
-    /* ========================================================================
-       Glassmorphism Surface Utilities
-       ======================================================================== */
-    .glass-panel {
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px) saturate(145%);
-      -webkit-backdrop-filter: blur(18px) saturate(145%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
     }
 
-    .glass-panel-strong {
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      border: 1px solid rgba(255, 255, 255, 0.82);
-      box-shadow: var(--glass-shadow);
+    /* ================= App header ================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(247, 246, 242, 0.94);
+      border-bottom: 1px solid var(--border);
     }
-
-    /* ========================================================================
-       Page Shell & Centered Hero Header (Matches Template)
-       ======================================================================== */
-    .app-shell {
-      max-width: 1320px;
+    .app-header-inner {
+      max-width: 1360px;
       margin: 0 auto;
-      padding: 36px 24px 56px;
+      height: 56px;
+      padding: 0 24px;
       display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .hero-header {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 8px;
-      padding: 4px 12px 6px;
+      gap: 24px;
     }
-
-    .hero-title {
-      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      line-height: 1.12;
-      color: var(--charcoal);
-    }
-
-    .hero-subtitle {
-      font-size: clamp(0.92rem, 1.3vw, 1.06rem);
-      font-weight: 400;
-      color: var(--text-secondary);
-      letter-spacing: 0.005em;
-    }
-
-    /* Smooth-Scroll Quick Anchor Nav */
-    .quick-nav {
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-      padding: 5px;
-      border-radius: var(--radius-pill);
-      background: rgba(248, 245, 237, 0.56);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 4px 14px rgba(48, 59, 50, 0.05);
-    }
-
-    .quick-nav a {
-      text-decoration: none;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      padding: 6px 14px;
-      border-radius: var(--radius-pill);
-      transition: background-color var(--ease), color var(--ease);
-    }
-
-    .quick-nav a:hover,
-    .quick-nav a.is-current {
-      background-color: var(--sage);
-      color: var(--white);
-    }
-
-    /* ========================================================================
-       Row 1: Full-Width Glassmorphic Command & Connection Bar
-       ======================================================================== */
-    .top-bar {
-      border-radius: var(--radius-lg);
-      padding: 14px 20px;
+    .brand {
       display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .top-bar-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .top-bar-divider {
-      height: 1px;
-      width: 100%;
-      background: rgba(48, 59, 50, 0.08);
-    }
-
-    .bar-group {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      flex-shrink: 0;
     }
+    .brand-mark { width: 28px; height: 28px; color: var(--olive); }
+    .brand-name { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+    .brand-desc { font-size: 13px; color: var(--text-2); padding-left: 10px; border-left: 1px solid var(--border-strong); }
 
-    /* Connection Status Pill */
+    .quick-nav { display: flex; gap: 2px; margin-left: 8px; }
+    .quick-nav a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: var(--r-control);
+      transition: color var(--ease), background-color var(--ease);
+    }
+    .quick-nav a:hover { color: var(--text); background: var(--surface-2); }
+    .quick-nav a.is-current { color: var(--text); background: var(--surface-2); }
+
+    .header-status { margin-left: auto; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.75);
+      height: 30px;
+      padding: 0 12px 0 10px;
+      border-radius: var(--r-control);
       border: 1px solid var(--border);
-      font-size: 0.81rem;
-      font-weight: 600;
-      color: var(--text-secondary);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 550;
+      color: var(--text-2);
       white-space: nowrap;
-      transition: background-color var(--ease), border-color var(--ease), color var(--ease);
     }
-
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 8px; height: 8px;
       border-radius: 50%;
-      background: var(--text-muted);
-      flex-shrink: 0;
+      background: transparent;
+      box-shadow: inset 0 0 0 1.5px var(--text-3);
+    }
+    .status-pill.connected { color: var(--success-ink); border-color: rgba(63, 125, 88, 0.3); background: var(--success-tint); }
+    .status-pill.connected .status-dot { background: var(--success); box-shadow: none; animation: beat 2s ease-in-out infinite; }
+    .status-pill.sim { color: var(--amber-ink); border-color: rgba(217, 164, 65, 0.45); background: var(--amber-tint); }
+    .status-pill.sim .status-dot { background: var(--amber); box-shadow: none; border-radius: 2px; }
+    .status-pill.error { color: var(--danger-ink); border-color: rgba(196, 84, 69, 0.35); background: var(--danger-tint); }
+    .status-pill.error .status-dot { background: var(--danger); box-shadow: none; }
+    @keyframes beat { 50% { opacity: 0.4; } }
+
+    .timestamp-chip { display: inline-flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+    .timestamp-chip strong { color: var(--text); font-weight: 600; }
+
+    /* ================= Page ================= */
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
     }
 
-    .status-pill.connected {
-      background: var(--tint-sage);
-      border-color: var(--tint-sage-border);
-      color: var(--sage-hover);
-    }
-    .status-pill.connected .status-dot {
-      background: var(--sage);
-      box-shadow: 0 0 0 3px rgba(100, 122, 83, 0.22);
-    }
+    .page-intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; }
+    .page-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+    .page-title { font-size: 24px; line-height: 1.25; font-weight: 650; letter-spacing: -0.015em; }
+    .page-sub { margin-top: 4px; font-size: 14px; color: var(--text-2); max-width: 64ch; }
 
-    .status-pill.sim {
-      background: var(--tint-yolk);
-      border-color: var(--tint-yolk-border);
-      color: var(--charcoal);
-    }
-    .status-pill.sim .status-dot {
-      background: var(--warning);
-      box-shadow: 0 0 0 3px rgba(217, 154, 34, 0.24);
-    }
-
-    .status-pill.error {
-      background: var(--tint-danger);
-      border-color: var(--tint-danger-border);
-      color: var(--terracotta);
-    }
-    .status-pill.error .status-dot {
-      background: var(--terracotta);
-      box-shadow: 0 0 0 3px rgba(201, 107, 84, 0.22);
-    }
-
-    .timestamp-chip {
+    .mode-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.79rem;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.52);
-      border: 1px solid rgba(229, 224, 213, 0.9);
-    }
-
-    .timestamp-chip strong {
-      color: var(--charcoal);
+      gap: 7px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 4px;
+      font-size: 12px;
       font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-2);
+      background: var(--surface-2);
     }
+    .mode-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .mode-chip[data-mode="live"] { color: var(--success-ink); background: var(--success-tint); }
+    .mode-chip[data-mode="waiting"],
+    .mode-chip[data-mode="connecting"] { color: var(--info); background: var(--info-tint); }
+    .mode-chip[data-mode="connecting"]::before { animation: beat 1s ease-in-out infinite; }
+    .mode-chip[data-mode="sim"] { color: var(--amber-ink); background: var(--amber-tint); }
+    .mode-chip[data-mode="sim"]::before { border-radius: 1px; }
+    .mode-chip[data-mode="error"] { color: var(--danger-ink); background: var(--danger-tint); }
 
-    /* Buttons & Inputs */
-    .btn, button.btn {
+    .intro-meta { font-size: 13px; color: var(--text-2); }
+
+    /* ================= Buttons & fields ================= */
+    .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      min-height: 38px;
-      padding: 0 16px;
-      border-radius: 12px;
-      border: 1px solid rgba(48, 59, 50, 0.12);
-      background: rgba(255, 255, 255, 0.78);
-      color: var(--charcoal);
-      font-size: 0.84rem;
-      font-weight: 600;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--r-control);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 550;
       text-decoration: none;
+      white-space: nowrap;
       cursor: pointer;
-      white-space: nowrap;
-      transition: background-color var(--ease), border-color var(--ease), color var(--ease), transform var(--ease), box-shadow var(--ease);
+      transition: background-color var(--ease), border-color var(--ease), color var(--ease), box-shadow var(--ease);
     }
+    .btn svg { width: 16px; height: 16px; }
+    .btn:hover:not(:disabled) { background: var(--bg); border-color: #C4C2B6; }
+    .btn:active:not(:disabled) { background: var(--surface-2); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn[aria-disabled="true"] { color: var(--text-3); background: var(--bg); border-color: var(--border); }
+    .btn[aria-busy="true"] { cursor: progress; }
+    .btn[aria-busy="true"] svg { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .btn svg {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-    }
+    .btn-primary { background: var(--olive); border-color: var(--olive); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--olive-hover); border-color: var(--olive-hover); }
+    .btn-primary:active:not(:disabled) { background: var(--olive-hover); }
+    .btn-primary.is-connected { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+    .btn-primary.is-connected:hover:not(:disabled) { background: var(--danger-tint); border-color: rgba(196, 84, 69, 0.45); color: var(--danger-ink); }
 
-    .btn:hover:not(:disabled) {
-      background: var(--white);
-      border-color: rgba(48, 59, 50, 0.22);
-      box-shadow: 0 4px 12px rgba(48, 59, 50, 0.06);
-    }
+    .btn-sim.is-active { background: var(--amber-tint); border-color: var(--amber); color: var(--amber-ink); }
+    .btn-sim.is-active:hover:not(:disabled) { background: #F5E7C6; border-color: var(--amber); }
 
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
+    .btn-quiet { border-color: transparent; background: transparent; color: var(--text-2); }
+    .btn-quiet:hover:not(:disabled) { background: var(--surface-2); border-color: transparent; color: var(--text); }
 
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    .btn-danger-soft { color: var(--danger-ink); }
+    .btn-danger-soft:hover:not(:disabled) { background: var(--danger-tint); border-color: rgba(196, 84, 69, 0.45); }
 
-    .btn-primary {
-      background: var(--sage);
-      border-color: var(--sage);
-      color: var(--white);
-    }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12.5px; gap: 6px; }
+    .btn-sm svg { width: 14px; height: 14px; }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--sage-hover);
-      border-color: var(--sage-hover);
-      color: var(--white);
-    }
-
-    .btn-primary.is-connected {
-      background: var(--terracotta);
-      border-color: var(--terracotta);
-      color: var(--white);
-    }
-
-    .btn-primary.is-connected:hover:not(:disabled) {
-      background: var(--terracotta);
-      filter: brightness(0.94);
-      color: var(--white);
-    }
-
-    .btn-sim.is-active {
-      background: var(--yolk);
-      border-color: var(--warning);
-      color: var(--charcoal);
-    }
-
-    .btn-sage-soft {
-      background: var(--tint-sage);
-      border-color: var(--tint-sage-border);
-      color: var(--sage-hover);
-    }
-    .btn-sage-soft:hover:not(:disabled) {
-      background: var(--sage);
-      border-color: var(--sage);
-      color: var(--white);
-    }
-
-    .btn-danger-soft {
-      background: var(--tint-danger);
-      border-color: var(--tint-danger-border);
-      color: var(--terracotta);
-    }
-    .btn-danger-soft:hover:not(:disabled) {
-      background: var(--terracotta);
-      border-color: var(--terracotta);
-      color: var(--white);
-    }
-
-    .btn-sm {
-      min-height: 34px;
-      padding: 0 12px;
-      font-size: 0.8rem;
-      border-radius: 10px;
-    }
-
-    .field-label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
+    .field-label { font-size: 12px; font-weight: 600; color: var(--text-2); }
     .field-input, .field-select {
       height: 36px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(48, 59, 50, 0.14);
-      background: rgba(255, 255, 255, 0.78);
-      color: var(--charcoal);
-      font-size: 0.84rem;
-      transition: border-color var(--ease), background-color var(--ease), box-shadow var(--ease);
+      padding: 0 10px;
+      border-radius: var(--r-control);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--text);
+      transition: border-color var(--ease), box-shadow var(--ease);
     }
-
-    .field-input::placeholder { color: var(--text-muted); }
-
-    .field-input:focus, .field-select:focus {
-      outline: none;
-      background: var(--white);
-      border-color: var(--sage);
-      box-shadow: 0 0 0 3px rgba(100, 122, 83, 0.16);
+    .field-input::placeholder { color: var(--text-3); }
+    .field-input:hover, .field-select:hover { border-color: #C4C2B6; }
+    .field-input:focus, .field-select:focus { outline: none; border-color: var(--olive); box-shadow: 0 0 0 3px rgba(89, 107, 69, 0.16); }
+    .field-select {
+      appearance: none;
+      padding-right: 30px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236A6D65' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
     }
+    .field-select.is-compact { height: 30px; font-size: 12.5px; }
 
-    .sample-input { width: 176px; }
-
-    .preset-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+    /* ================= Control toolbar ================= */
+    .toolbar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-surface);
     }
+    .toolbar-group { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; min-width: 0; }
+    .toolbar-group + .toolbar-group { border-left: 1px solid var(--border); }
+    .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .sample-input { width: 240px; }
 
+    .preset-group { display: flex; flex-wrap: wrap; gap: 4px; }
     .chip {
       height: 30px;
-      padding: 0 11px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(48, 59, 50, 0.12);
-      background: rgba(255, 255, 255, 0.62);
-      color: var(--text-secondary);
-      font-size: 0.76rem;
-      font-weight: 600;
+      padding: 0 10px;
+      border-radius: var(--r-control);
+      border: 1px solid transparent;
+      background: var(--surface-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
       cursor: pointer;
-      transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+      transition: background-color var(--ease), color var(--ease), border-color var(--ease);
     }
+    .chip:hover { color: var(--text); background: #E6E5DD; }
+    .chip.active { background: var(--olive-tint); color: var(--olive); border-color: rgba(89, 107, 69, 0.35); font-weight: 600; }
 
-    .chip:hover {
-      background: var(--white);
-      color: var(--charcoal);
-    }
-
-    .chip.active {
-      background: var(--yolk);
-      border-color: var(--warning);
-      color: var(--charcoal);
-    }
-
-    .record-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.81rem;
-      font-weight: 600;
-      color: var(--charcoal);
-      cursor: pointer;
-      padding: 6px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.62);
-      border: 1px solid rgba(48, 59, 50, 0.12);
-      user-select: none;
-    }
-
+    .record-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 550; cursor: pointer; user-select: none; }
     .record-toggle input {
-      accent-color: var(--sage);
-      width: 15px;
-      height: 15px;
+      appearance: none;
+      width: 30px; height: 18px;
+      border-radius: 9px;
+      background: var(--border-strong);
+      position: relative;
       cursor: pointer;
+      transition: background-color var(--ease);
     }
-
-    .storage-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      background: rgba(232, 220, 196, 0.65);
-      border: 1px solid rgba(48, 59, 50, 0.10);
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
+    .record-toggle input::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(32, 37, 31, 0.25);
+      transition: transform var(--ease);
     }
+    .record-toggle input:checked { background: var(--danger); }
+    .record-toggle input:checked::after { transform: translateX(12px); }
 
-    .storage-pill svg {
-      width: 14px;
-      height: 14px;
-      color: var(--sage);
-    }
+    .storage-pill { display: inline-flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+    .storage-pill strong { color: var(--text); font-weight: 600; }
 
-    .storage-pill strong {
-      color: var(--charcoal);
-      font-weight: 700;
-    }
-
-    /* Warning Banner */
     .banner-warn {
       display: none;
       align-items: flex-start;
       gap: 12px;
-      background: rgba(242, 193, 78, 0.24);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(217, 154, 34, 0.45);
-      color: var(--charcoal);
-      border-radius: var(--radius-md);
       padding: 12px 16px;
-      font-size: 0.84rem;
+      border-radius: var(--r-surface);
+      border: 1px solid rgba(183, 121, 31, 0.35);
+      background: var(--warning-tint);
+      font-size: 13px;
+      color: var(--text);
     }
+    .banner-warn svg { color: var(--warning); margin-top: 1px; }
     .banner-warn.visible { display: flex; }
-    .banner-warn svg { color: var(--warning); flex-shrink: 0; margin-top: 2px; }
 
-    /* ========================================================================
-       Row 2: 4 Equal Glassmorphic Sensor Cards (Matches Template)
-       ======================================================================== */
+    /* ================= Section headings ================= */
+    .section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+    .section-title { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; }
+    .section-sub { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+    .section-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* ================= Sensor readout strip ================= */
     .sensor-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
     }
-
     .sensor-card {
-      position: relative;
-      border-radius: var(--radius-lg);
-      padding: 20px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      min-height: 206px;
+      gap: 12px;
+      width: 100%;
+      padding: 16px 18px 16px;
+      border: 0;
+      background: transparent;
       text-align: left;
       cursor: pointer;
-      overflow: hidden;
-      transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease), background-color var(--ease);
+      position: relative;
+      transition: background-color var(--ease);
     }
+    .sensor-card + .sensor-card { border-left: 1px solid var(--border); }
+    .sensor-card:hover { background: #FBFAF7; }
+    .sensor-card:focus-visible { outline-offset: -3px; }
+    .sensor-card.is-selected { background: var(--amber-tint); box-shadow: inset 0 0 0 1.5px var(--amber); }
+    .sensor-card.is-selected .sensor-slot { color: var(--text-2); }
 
-    .sensor-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: var(--sensor-color, var(--sage));
-      transition: background-color var(--ease), height var(--ease);
-    }
-
-    .sensor-card:hover {
-      background: var(--glass-bg-hover);
-      box-shadow: var(--glass-shadow-hover);
-      transform: translateY(-3px);
-    }
-
-    .sensor-card.is-selected {
-      background: rgba(255, 255, 255, 0.84);
-      border-color: var(--yolk);
-      box-shadow: 0 0 0 2px var(--tint-yolk-border), var(--glass-shadow-hover);
-    }
-
-    .sensor-card.is-selected::before {
-      height: 5px;
-      background: var(--yolk);
-    }
-
-    .sensor-card-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .sensor-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .sensor-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      background: var(--sensor-color, var(--sage));
-      flex-shrink: 0;
-    }
-
-    .sensor-name {
-      font-size: 1.04rem;
-      font-weight: 700;
-      color: var(--charcoal);
-      letter-spacing: -0.01em;
-    }
-
-    .sensor-slot {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .sensor-desc {
-      font-size: 0.79rem;
-      color: var(--text-secondary);
-      margin-top: 3px;
-    }
+    .sensor-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .sensor-title-row { display: flex; align-items: center; gap: 8px; }
+    .sensor-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--sensor-color); }
+    .sensor-name { font-size: 14px; font-weight: 650; }
+    .sensor-slot { font-size: 12px; color: var(--text-3); }
+    .sensor-desc { display: block; font-size: 13px; color: var(--text-2); margin-top: 2px; }
 
     .sensor-status {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: var(--radius-pill);
-      font-size: 0.71rem;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      line-height: 16px;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
+      color: var(--text-2);
+      background: var(--surface-2);
       white-space: nowrap;
     }
+    .sensor-status-dot { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
+    .sensor-status[data-state="live"] { color: var(--success-ink); background: var(--success-tint); }
+    .sensor-status[data-state="live"] .sensor-status-dot { background: currentColor; }
+    .sensor-status[data-state="sim"] { color: var(--amber-ink); background: var(--amber-tint); }
+    .sensor-status[data-state="sim"] .sensor-status-dot { background: currentColor; border-radius: 1px; }
+    .sensor-status[data-state="stored"] { color: var(--info); background: var(--info-tint); }
+    .sensor-status[data-state="error"] { color: var(--danger-ink); background: var(--danger-tint); }
+    .sensor-status[data-state="error"] .sensor-status-dot { background: currentColor; }
 
-    .sensor-status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--text-muted);
+    .sensor-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .sensor-reading { display: flex; align-items: baseline; gap: 4px; }
+    .sensor-value { font-size: 30px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+    .sensor-unit { font-size: 14px; font-weight: 500; color: var(--text-2); }
+    .sensor-spark-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .sparkline-svg { width: 78px; height: 28px; overflow: visible; }
+    .sensor-delta { font-size: 12px; font-weight: 550; color: var(--text-3); }
+    .sensor-delta.up { color: var(--text); }
+    .sensor-delta.down { color: var(--text); }
+
+    .sensor-progress { display: block; height: 3px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+    .sensor-progress-fill { display: block; height: 100%; width: 0; background: var(--sensor-color); border-radius: 2px; transition: width 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+    .sensor-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-2); }
+    .sensor-minmax { display: flex; gap: 14px; }
+    .sensor-scale { color: var(--text-3); }
+
+    /* ================= Chart + session ================= */
+    .analysis-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: stretch; }
+    .session-panel > :last-child { margin-top: auto; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-surface);
+      padding: 20px;
     }
+    .chart-panel { box-shadow: var(--shadow); }
 
-    .sensor-status[data-state="live"] {
-      background: var(--tint-sage);
-      border-color: var(--tint-sage-border);
-      color: var(--sage-hover);
-    }
-    .sensor-status[data-state="live"] .sensor-status-dot { background: var(--sage); }
-
-    .sensor-status[data-state="sim"] {
-      background: var(--tint-yolk);
-      border-color: var(--tint-yolk-border);
-      color: var(--charcoal);
-    }
-    .sensor-status[data-state="sim"] .sensor-status-dot { background: var(--warning); }
-
-    .sensor-status[data-state="stored"] {
-      background: var(--tint-info);
-      border-color: var(--tint-info-border);
-      color: var(--charcoal);
-    }
-    .sensor-status[data-state="stored"] .sensor-status-dot { background: var(--info); }
-
-    .sensor-status[data-state="error"] {
-      background: var(--tint-danger);
-      border-color: var(--tint-danger-border);
-      color: var(--terracotta);
-    }
-    .sensor-status[data-state="error"] .sensor-status-dot { background: var(--terracotta); }
-
-    .sensor-hero {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .sensor-reading {
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-      line-height: 1;
-    }
-
-    .sensor-value {
-      font-size: 2.15rem;
-      font-weight: 800;
-      color: var(--charcoal);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
-    }
-
-    .sensor-unit {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .sensor-spark-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-    }
-
-    .sparkline-svg {
-      width: 78px;
-      height: 28px;
-      display: block;
-      overflow: visible;
-    }
-
-    .sensor-delta {
-      font-size: 0.72rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-muted);
-    }
-    .sensor-delta.up { color: var(--terracotta); }
-    .sensor-delta.down { color: var(--sage); }
-
-    .sensor-progress {
-      height: 6px;
-      border-radius: var(--radius-pill);
-      background: rgba(48, 59, 50, 0.08);
-      overflow: hidden;
-    }
-
-    .sensor-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--sensor-color, var(--sage));
-      border-radius: var(--radius-pill);
-      transition: width 240ms ease;
-    }
-
-    .sensor-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(48, 59, 50, 0.08);
-      font-size: 0.73rem;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .sensor-minmax {
-      display: flex;
-      gap: 10px;
-    }
-
-    .sensor-time {
-      color: var(--text-muted);
-    }
-
-    /* ========================================================================
-       Row 3: Large Full-Width Real-Time Chart Block (Matches Template)
-       ======================================================================== */
-    .chart-panel {
-      border-radius: var(--radius-lg);
-      padding: 22px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .panel-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .panel-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-
-    .panel-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(48, 59, 50, 0.08);
-      display: grid;
-      place-items: center;
-      color: var(--sage);
-      flex-shrink: 0;
-    }
-    .panel-icon svg { width: 17px; height: 17px; }
-
-    .panel-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--charcoal);
-      line-height: 1.25;
-    }
-
-    .panel-sub {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .legend-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .legend-items {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .legend-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 4px; }
     .legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(48, 59, 50, 0.10);
-      background: rgba(255, 255, 255, 0.74);
-      color: var(--charcoal);
-      font-size: 0.79rem;
-      font-weight: 600;
+      gap: 8px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-control);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 550;
       cursor: pointer;
-      user-select: none;
-      transition: opacity var(--ease), border-color var(--ease), background-color var(--ease);
+      transition: background-color var(--ease), border-color var(--ease), color var(--ease);
     }
+    .legend-item:hover { background: var(--bg); }
+    .legend-item.is-selected { border-color: var(--amber); background: var(--amber-tint); }
+    .legend-item.hidden-series { color: var(--text-3); background: var(--bg); }
+    .legend-item.hidden-series .legend-swatch { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+    .legend-swatch { width: 12px; height: 12px; border-radius: 3px; }
+    .legend-hint { font-size: 12px; color: var(--text-3); }
 
-    .legend-item:hover { background: var(--white); }
+    .chart-stage { position: relative; width: 100%; height: 360px; }
+    canvas#sensorChart { width: 100%; height: 100%; display: block; }
 
-    .legend-item.is-selected {
-      background: var(--tint-yolk);
-      border-color: var(--warning);
-    }
-
-    .legend-item.hidden-series {
-      opacity: 0.36;
-      text-decoration: line-through;
-    }
-
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-    }
-
-    .legend-hint {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .chart-stage {
-      position: relative;
-      width: 100%;
-      height: 390px;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(48, 59, 50, 0.08);
+    .label-band { display: flex; gap: 2px; height: 22px; margin: 4px 20px 0 62px; }
+    .label-band:empty { display: none; }
+    .label-seg {
+      flex: 1 1 0;
+      min-width: 2px;
       overflow: hidden;
+      padding: 0 6px;
+      border-radius: 3px;
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 550;
+      line-height: 22px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
-
-    canvas#sensorChart {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    .label-seg:nth-child(even) { background: #E6E4DA; }
+    .label-seg[data-source="Simulasi"] { background: var(--amber-tint); color: var(--amber-ink); }
+    .label-band-caption { margin: 6px 20px 0 62px; font-size: 12px; color: var(--text-3); }
 
     .chart-tooltip {
       position: absolute;
       pointer-events: none;
-      background: rgba(248, 245, 237, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      border-radius: 14px;
-      padding: 10px 13px;
-      font-size: 0.78rem;
-      color: var(--charcoal);
-      box-shadow: 0 12px 28px rgba(48, 59, 50, 0.14);
       display: none;
-      z-index: 12;
-      min-width: 204px;
+      z-index: 5;
+      min-width: 220px;
+      padding: 10px 12px;
+      border-radius: var(--r-control);
+      background: var(--text);
+      color: #F7F6F2;
+      font-size: 12.5px;
+      box-shadow: 0 8px 24px -8px rgba(32, 37, 31, 0.45);
     }
+    .tooltip-head { font-weight: 650; }
+    .tooltip-label { color: #B9BBB2; margin: 2px 0 8px; }
+    .tooltip-rows { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    .tooltip-row { display: flex; justify-content: space-between; gap: 16px; }
+    .tooltip-sensor { display: inline-flex; align-items: center; gap: 8px; }
+    .tooltip-dot { width: 8px; height: 8px; border-radius: 2px; }
+    .tooltip-val { font-weight: 600; }
 
-    .tooltip-head {
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      margin-bottom: 2px;
-    }
+    .window-stats { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 13px; }
+    .window-stats th, .window-stats td { padding: 8px 10px; text-align: right; white-space: nowrap; }
+    .window-stats th:first-child, .window-stats td:first-child { text-align: left; padding-left: 0; }
+    .window-stats th:last-child, .window-stats td:last-child { padding-right: 0; }
+    .window-stats thead th { font-size: 12px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); }
+    .window-stats tbody td { border-bottom: 1px solid var(--border); }
+    .window-stats tbody tr:last-child td { border-bottom: 0; }
+    .window-stats .ws-name { display: inline-flex; align-items: center; gap: 8px; font-weight: 550; }
+    .window-stats .ws-swatch { width: 10px; height: 10px; border-radius: 3px; }
+    .window-stats .ws-muted { color: var(--text-3); }
+    .window-stats-wrap { overflow-x: auto; }
 
-    .tooltip-label {
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(48, 59, 50, 0.10);
-    }
-
-    .tooltip-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .tooltip-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .tooltip-sensor {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .tooltip-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-    }
-
-    .tooltip-val { font-weight: 700; color: var(--charcoal); }
-
-    /* ========================================================================
-       Row 4: Bottom Glassmorphic Strip — Device Status, Relay & Serial Log
-       ======================================================================== */
-    .bottom-strip {
-      display: grid;
-      grid-template-columns: 1.05fr 1fr 1.15fr;
-      gap: 18px;
-      align-items: stretch;
-    }
-
-    .strip-card {
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    /* Device Status List */
-    .device-list {
-      display: flex;
-      flex-direction: column;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.62);
-      border: 1px solid rgba(48, 59, 50, 0.08);
-      overflow: hidden;
-      flex: 1;
-    }
-
-    .device-row {
+    /* Session aside */
+    .session-panel { display: flex; flex-direction: column; gap: 16px; background: var(--surface-2); border-color: transparent; }
+    .session-list { display: grid; gap: 12px; }
+    .session-item dt { font-size: 12px; color: var(--text-2); }
+    .session-item dd { font-size: 14px; font-weight: 550; margin-top: 1px; overflow-wrap: anywhere; }
+    .session-item dd.is-large { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+    .session-item dd .muted { color: var(--text-2); font-weight: 450; }
+    .session-state {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      border-bottom: 1px solid rgba(48, 59, 50, 0.07);
-      font-size: 0.81rem;
-    }
-    .device-row:last-child { border-bottom: none; }
-
-    .device-key {
-      color: var(--text-secondary);
-      font-weight: 500;
-      flex-shrink: 0;
-    }
-
-    .device-val {
-      font-weight: 600;
-      color: var(--charcoal);
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .device-val.state-connected { color: var(--sage); }
-    .device-val.state-warning { color: var(--warning); }
-    .device-val.state-error { color: var(--terracotta); }
-    .device-val.state-info { color: var(--info); }
-    .device-val.state-muted { color: var(--text-muted); }
-
-    /* Relay Controls Panel */
-    .relay-state-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.64);
-      border: 1px solid rgba(48, 59, 50, 0.10);
-      transition: background-color var(--ease), border-color var(--ease);
-    }
-
-    .relay-state-box[data-relay-state="on"] {
-      background: var(--tint-sage);
-      border-color: var(--tint-sage-border);
-    }
-
-    .relay-state-box[data-relay-state="off"] {
-      background: rgba(232, 220, 196, 0.58);
-      border-color: rgba(48, 59, 50, 0.14);
-    }
-
-    .relay-state-box[data-relay-state="unavailable"] {
-      background: rgba(248, 245, 237, 0.52);
-      border-style: dashed;
-      border-color: rgba(48, 59, 50, 0.18);
-    }
-
-    .relay-state-label {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .relay-state-value {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .relay-state-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--text-muted);
-    }
-
-    .relay-state-box[data-relay-state="on"] .relay-state-value { color: var(--sage-hover); }
-    .relay-state-box[data-relay-state="on"] .relay-state-dot { background: var(--sage); }
-
-    .relay-state-box[data-relay-state="off"] .relay-state-value { color: var(--charcoal); }
-    .relay-state-box[data-relay-state="off"] .relay-state-dot { background: var(--text-secondary); }
-
-    .relay-controls-grid {
-      display: grid;
-      grid-template-columns: auto 1fr 1fr;
       gap: 8px;
-      align-items: center;
+      padding: 10px 12px;
+      border-radius: var(--r-control);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 550;
     }
+    .session-state-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+    .session-state[data-state="idle"] { display: none; }
+    .session-state[data-state="recording"] .session-state-dot { background: var(--danger); animation: beat 1.6s ease-in-out infinite; }
+    .session-state[data-state="viewing"] .session-state-dot { background: var(--info); }
+    .session-note { font-size: 12px; line-height: 1.55; color: var(--text-2); }
 
-    .relay-pin-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    /* ================= Device row ================= */
+    .bottom-strip { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 16px; align-items: stretch; }
+    .strip-card { display: flex; flex-direction: column; gap: 16px; }
+    .strip-card .section-head { margin-bottom: 0; }
 
-    .relay-pin-input {
-      width: 64px;
-      text-align: center;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
+    .device-list { display: grid; }
+    .device-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .device-row:last-child { border-bottom: 0; }
+    .device-key { color: var(--text-2); }
+    .device-val { font-weight: 550; text-align: right; }
+    .state-connected { color: var(--success-ink); }
+    .state-error { color: var(--danger-ink); }
+    .state-warning { color: var(--amber-ink); }
+    .state-info { color: var(--info); }
+    .state-muted { color: var(--text-3); }
 
-    .btn-relay-on.is-active {
-      background: var(--sage);
-      border-color: var(--sage);
-      color: var(--white);
-    }
+    .relay-state-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: var(--r-control); background: var(--surface-2); }
+    .relay-state-label { font-size: 13px; color: var(--text-2); }
+    .relay-state-value { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+    .relay-state-dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+    .relay-state-box[data-relay-state="unavailable"] .relay-state-value { color: var(--text-2); }
+    .relay-state-box[data-relay-state="on"] { background: var(--success-tint); }
+    .relay-state-box[data-relay-state="on"] .relay-state-value { color: var(--success-ink); }
+    .relay-state-box[data-relay-state="on"] .relay-state-dot { background: var(--success); box-shadow: none; }
+    .relay-state-box[data-relay-state="off"] .relay-state-dot { background: var(--text-2); box-shadow: none; }
 
-    .btn-relay-off.is-active {
-      background: var(--beige);
-      border-color: rgba(48, 59, 50, 0.22);
-      color: var(--charcoal);
-    }
+    .relay-controls-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: end; }
+    .relay-pin-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .relay-pin-input { width: 72px; }
+    .btn-relay-on.is-active { background: var(--success); border-color: var(--success-ink); color: #FFFFFF; }
+    .btn-relay-off.is-active { background: var(--text); border-color: var(--text); color: #FFFFFF; }
+    .relay-note { font-size: 12px; line-height: 1.55; color: var(--text-2); }
 
-    #relayPanel[data-available="false"] .relay-controls-grid .btn,
-    #relayPanel[data-available="false"] #btnScanRelay {
-      opacity: 0.72;
-    }
-
-    .relay-note {
-      margin-top: auto;
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      line-height: 1.45;
-      padding: 9px 11px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px solid rgba(48, 59, 50, 0.08);
-    }
-
-    /* Serial Log Column */
     .serial-log {
       flex: 1;
-      min-height: 175px;
-      max-height: 225px;
+      min-height: 168px;
+      max-height: 220px;
       overflow-y: auto;
-      scroll-behavior: smooth;
-      border-radius: 14px;
-      background: rgba(48, 59, 50, 0.05);
-      border: 1px solid rgba(48, 59, 50, 0.09);
-      padding: 12px 14px;
+      padding: 10px 12px;
+      border-radius: var(--r-control);
+      background: var(--bg);
+      border: 1px solid var(--border);
       font-family: var(--font-mono);
-      font-size: 0.75rem;
-      line-height: 1.6;
-      color: var(--charcoal);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text-2);
       white-space: pre-wrap;
       word-break: break-word;
     }
+    .serial-log .log-ok { color: var(--success-ink); }
+    .serial-log .log-err { color: var(--danger-ink); }
+    .serial-log .log-info { color: var(--text); }
 
-    .serial-log .log-info { color: var(--info); }
-    .serial-log .log-err { color: var(--terracotta); font-weight: 600; }
-    .serial-log .log-ok { color: var(--sage); font-weight: 600; }
+    /* ================= Table ================= */
+    .table-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+    .table-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .search-wrap { position: relative; display: inline-flex; align-items: center; }
+    .search-wrap svg { position: absolute; left: 10px; width: 14px; height: 14px; color: var(--text-3); pointer-events: none; }
+    .search-wrap .field-input { width: 240px; padding-left: 30px; }
+    .table-meta-foot { font-size: 12px; color: var(--text-3); }
 
-    /* ========================================================================
-       Row 5: Observation Table Panel
-       ======================================================================== */
-    .table-panel {
-      border-radius: var(--radius-lg);
-      padding: 22px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .table-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .search-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .search-wrap svg {
-      position: absolute;
-      left: 11px;
-      width: 14px;
-      height: 14px;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    .search-wrap .field-input {
-      padding-left: 33px;
-      width: 220px;
-    }
-
-    .table-container {
-      overflow-x: auto;
-      overflow-y: auto;
-      max-height: 410px;
-      scroll-behavior: smooth;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.84);
-      border: 1px solid rgba(48, 59, 50, 0.08);
-    }
-
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .table-container { overflow: auto; max-height: 440px; border: 1px solid var(--border); border-radius: var(--r-control); }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .data-table thead th {
       position: sticky;
       top: 0;
-      z-index: 2;
-      background: var(--eggshell);
-      color: var(--text-secondary);
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      z-index: 1;
+      background: var(--bg);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
       text-align: left;
-      padding: 13px 14px;
+      padding: 9px 14px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
+    .data-table th.col-num, .data-table td.col-num { text-align: right; }
+    .th-sensor { display: inline-flex; align-items: center; gap: 6px; }
+    .th-dot { width: 8px; height: 8px; border-radius: 2px; }
+    .data-table tbody td { padding: 8px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .data-table tbody tr:last-child td { border-bottom: 0; }
+    .data-table tbody tr:hover td { background: #FBFAF7; }
+    .cell-id { color: var(--text-3); }
+    .cell-time { color: var(--text-2); }
+    .cell-label { font-weight: 550; }
+    .cell-volt { font-weight: 500; }
+    .relay-tag, .source-tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11.5px; font-weight: 600; }
+    .relay-tag.on { color: var(--success-ink); background: var(--success-tint); }
+    .relay-tag.off { color: var(--text-2); background: var(--surface-2); }
+    .source-tag { color: var(--text-2); background: var(--surface-2); }
+    .source-tag[data-source="Simulasi"] { color: var(--amber-ink); background: var(--amber-tint); }
 
-    .data-table thead th.col-num,
-    .data-table tbody td.col-num {
-      text-align: right;
-    }
+    .data-table tbody td.empty-state { padding: 48px 24px; text-align: center; white-space: normal; background: var(--surface); }
+    .empty-state-inner { max-width: 420px; margin: 0 auto; }
+    .empty-state-title { font-size: 14px; font-weight: 600; }
+    .empty-state-desc { font-size: 13px; color: var(--text-2); margin-top: 4px; }
 
-    .th-sensor {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .th-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 2px;
-    }
-
-    .data-table tbody td {
-      padding: 11px 14px;
-      border-bottom: 1px solid rgba(229, 224, 213, 0.8);
-      color: var(--charcoal);
-      white-space: nowrap;
-      vertical-align: middle;
-    }
-
-    .data-table tbody tr:last-child td { border-bottom: none; }
-
-    .data-table tbody tr:hover {
-      background: rgba(232, 220, 196, 0.34);
-    }
-
-    .cell-id {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .cell-time {
-      color: var(--text-secondary);
-      font-size: 0.81rem;
-    }
-
-    .cell-label { font-weight: 600; }
-
-    .cell-volt {
-      font-family: var(--font-mono);
-      font-size: 0.81rem;
-      font-weight: 600;
-    }
-
-    .cell-source {
-      color: var(--text-secondary);
-      font-size: 0.8rem;
-    }
-
-    .relay-tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 9px;
-      border-radius: 7px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-
-    .relay-tag.on {
-      background: var(--tint-sage);
-      border: 1px solid var(--tint-sage-border);
-      color: var(--sage-hover);
-    }
-
-    .relay-tag.off {
-      background: var(--eggshell);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-
-    .empty-state {
-      padding: 42px 20px;
-      text-align: center;
-    }
-
-    .empty-state-inner {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      max-width: 390px;
-    }
-
-    .empty-state-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--charcoal);
-    }
-
-    .empty-state-desc {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      white-space: normal;
-      line-height: 1.45;
-    }
-
-    .table-meta-foot {
-      font-size: 0.77rem;
-      color: var(--text-secondary);
-    }
-
-    /* ========================================================================
-       Smooth Scroll-to-Top Button & Toast
-       ======================================================================== */
+    /* ================= Floating ================= */
     .scroll-top-btn {
       position: fixed;
-      right: 22px;
-      bottom: 22px;
-      width: 42px;
-      height: 42px;
-      border-radius: var(--radius-pill);
-      background: rgba(248, 245, 237, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      color: var(--charcoal);
-      box-shadow: var(--glass-shadow);
+      right: 24px;
+      bottom: 24px;
+      z-index: 20;
+      width: 40px; height: 40px;
       display: grid;
       place-items: center;
+      border-radius: var(--r-control);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
       cursor: pointer;
       opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-      transition: opacity var(--ease), transform var(--ease), background-color var(--ease), color var(--ease);
-      z-index: 50;
+      visibility: hidden;
+      transition: opacity var(--ease), visibility var(--ease), background-color var(--ease);
     }
-
-    .scroll-top-btn.visible {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .scroll-top-btn:hover {
-      background: var(--sage);
-      border-color: var(--sage);
-      color: var(--white);
-    }
+    .scroll-top-btn.visible { opacity: 1; visibility: visible; }
+    .scroll-top-btn:hover { background: var(--bg); }
 
     .toast {
       position: fixed;
-      bottom: 24px;
       left: 50%;
-      transform: translate(-50%, 14px);
-      background: rgba(48, 59, 50, 0.90);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--eggshell);
-      border: 1px solid rgba(248, 245, 237, 0.18);
-      padding: 11px 18px;
-      border-radius: var(--radius-pill);
-      font-size: 0.84rem;
-      font-weight: 500;
-      box-shadow: 0 12px 28px rgba(48, 59, 50, 0.24);
-      opacity: 0;
-      transition: opacity 200ms ease, transform 200ms ease;
-      pointer-events: none;
-      z-index: 100;
+      bottom: 24px;
+      z-index: 40;
+      transform: translate(-50%, 8px);
       max-width: calc(100vw - 32px);
-      text-align: center;
+      padding: 10px 16px;
+      border-radius: var(--r-control);
+      background: var(--text);
+      color: #F7F6F2;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px -8px rgba(32, 37, 31, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--ease), transform var(--ease);
     }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
+    /* ================= Responsive ================= */
+    @media (max-width: 1180px) {
+      .quick-nav { display: none; }
+      .analysis-grid { grid-template-columns: minmax(0, 1fr); }
+      .session-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+      .bottom-strip { grid-template-columns: 1fr 1fr; }
+      .bottom-strip .serial-col { grid-column: 1 / -1; }
     }
-
-    /* Subtle Smooth Reveal on Scroll */
-    .reveal {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    @media (max-width: 1260px) {
+      .toolbar { grid-template-columns: auto minmax(0, 1fr); }
+      .toolbar-group.group-sample { grid-column: 1 / -1; grid-row: 2; border-left: 0; border-top: 1px solid var(--border); }
     }
-
-    /* ========================================================================
-       Responsive Breakpoints
-       ======================================================================== */
-    @media (max-width: 1100px) {
-      .bottom-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .bottom-strip .serial-col {
-        grid-column: 1 / -1;
-      }
-    }
-
-    @media (max-width: 960px) {
-      .app-shell { padding: 24px 16px 48px; }
+    @media (max-width: 1000px) {
       .sensor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sensor-card:nth-child(3) { border-left: 0; }
+      .sensor-card:nth-child(n+3) { border-top: 1px solid var(--border); }
     }
-
-    @media (max-width: 720px) {
-      .bottom-strip { grid-template-columns: 1fr; }
-      .chart-panel, .table-panel, .strip-card { padding: 16px; }
-      .chart-stage { height: 300px; }
+    @media (max-width: 760px) {
+      .app-header-inner { padding: 0 16px; gap: 12px; }
+      .brand-desc, .timestamp-chip { display: none; }
+      .app-shell { padding: 24px 16px 48px; gap: 20px; }
+      .page-title { font-size: 20px; }
+      .toolbar { grid-template-columns: minmax(0, 1fr); }
+      .toolbar-group + .toolbar-group { border-left: 0; border-top: 1px solid var(--border); }
+      .toolbar-group.group-sample { grid-row: auto; }
+      .toolbar-row .btn { flex: 1 1 auto; }
       .sample-input, .search-wrap, .search-wrap .field-input { width: 100%; }
-      .bar-group { width: 100%; }
-      .top-bar-row .bar-group .btn { flex: 1 1 auto; }
+      .session-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bottom-strip { grid-template-columns: minmax(0, 1fr); }
+      .panel { padding: 16px; }
+      .chart-stage { height: 280px; }
+      .legend-hint { display: none; }
     }
-
-    @media (max-width: 540px) {
-      .sensor-grid { grid-template-columns: 1fr; }
-      .sensor-card { min-height: 176px; }
-      .btn, .field-input, .field-select { min-height: 40px; }
+    @media (max-width: 520px) {
+      .sensor-grid { grid-template-columns: minmax(0, 1fr); }
+      .sensor-card + .sensor-card { border-left: 0; border-top: 1px solid var(--border); }
+      .sensor-value { font-size: 28px; }
+      .btn, .field-input, .field-select, .chip, .legend-item { min-height: 40px; }
       .relay-controls-grid { grid-template-columns: 1fr 1fr; }
-      .relay-pin-wrap { grid-column: 1 / -1; justify-content: space-between; }
-      .relay-pin-input { width: 92px; }
+      .relay-pin-wrap { grid-column: 1 / -1; }
+      .relay-pin-input { width: 100%; }
+      .status-pill { padding: 0 10px; }
+      #table-section .section-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      #table-section #btnClear { grid-column: 1 / -1; }
     }
-
     @media (prefers-reduced-motion: reduce) {
       html, .table-container, .serial-log { scroll-behavior: auto; }
-      *, *::before, *::after {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-      }
+      *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
 <body id="top">
-  <div class="app-shell">
-    <!-- ==================== CENTERED HERO HEADER ==================== -->
-    <header class="hero-header">
-      <h1 class="hero-title">MONITORING DASHBOARD</h1>
-      <p class="hero-subtitle">Multi-Gas Sensor Monitoring: MQ-2, MQ-3, MQ-4, and MQ-8</p>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a class="brand" href="#top" aria-label="E-Nose, kembali ke atas">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 3.5c-4.6 0-8.25 6.1-8.25 11.3a8.25 8.25 0 0 0 16.5 0C22.25 9.6 18.6 3.5 14 3.5Z" stroke="currentColor" stroke-width="1.6" />
+          <path d="M9.2 17.2h2.2l1.4-3.4 2.3 6 1.6-2.6h2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="brand-name">E-Nose</span>
+        <span class="brand-desc">Pemantauan Kesegaran Telur</span>
+      </a>
 
-      <nav class="quick-nav" aria-label="Navigasi bagian dashboard">
-        <a href="#sensors" class="is-current">Ringkasan Sensor</a>
-        <a href="#chart-section">Grafik Real-Time</a>
-        <a href="#device-relay">Perangkat &amp; Relay</a>
-        <a href="#table-section">Tabel Pengamatan</a>
+      <nav class="quick-nav" aria-label="Bagian dashboard">
+        <a href="#sensors" class="is-current">Sensor</a>
+        <a href="#chart-section">Grafik</a>
+        <a href="#device-relay">Perangkat</a>
+        <a href="#table-section">Data</a>
       </nav>
-    </header>
 
-    <!-- ==================== ROW 1: GLASSMORPHIC COMMAND & CONTROL BAR ==================== -->
-    <section class="top-bar glass-panel" aria-label="Kontrol Koneksi dan Perekaman">
-      <div class="top-bar-row">
-        <div class="bar-group">
-          <div id="statusPill" class="status-pill" role="status" aria-live="polite">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span id="statusText">ESP32 Terputus</span>
-          </div>
-
-          <div class="timestamp-chip" title="Waktu pembaruan data sensor terakhir">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <polyline points="12 7 12 12 15.5 14" />
-            </svg>
-            <span>Update: <strong id="headerLastUpdate">--:--:--</strong></span>
-          </div>
+      <div class="header-status">
+        <div class="timestamp-chip" title="Waktu pembacaan sensor terakhir">
+          <span>Update</span><strong id="headerLastUpdate">--:--:--</strong>
         </div>
+        <div id="statusPill" class="status-pill" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">ESP32 Terputus</span>
+        </div>
+      </div>
+    </div>
+  </header>
 
-        <div class="bar-group">
+  <main class="app-shell">
+    <section class="page-intro" aria-labelledby="pageTitle">
+      <div>
+        <div class="page-title-row">
+          <h1 id="pageTitle" class="page-title">Monitor Kesegaran Telur</h1>
+          <span id="modeChip" class="mode-chip" data-mode="offline">Offline</span>
+        </div>
+        <p class="page-sub">Pembacaan sensor gas real-time dan indikator pembusukan eksperimental.</p>
+      </div>
+      <p id="modeDetail" class="intro-meta">Tidak ada sumber data aktif.</p>
+    </section>
+
+    <!-- Kontrol eksperimen -->
+    <section class="toolbar" aria-label="Kontrol eksperimen">
+      <div class="toolbar-group group-source">
+        <span class="field-label" id="lblSource">Sumber data</span>
+        <div class="toolbar-row" role="group" aria-labelledby="lblSource">
           <button id="btnConnect" type="button" class="btn btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22v-5" />
-              <path d="M9 8V2" />
-              <path d="M15 8V2" />
-              <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22v-5" /><path d="M9 8V2" /><path d="M15 8V2" /><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
             </svg>
             <span id="btnConnectLabel">Hubungkan ESP32 (COM)</span>
           </button>
-
           <button id="btnSim" type="button" class="btn btn-sim">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10 2v7.31" />
-              <path d="M14 9.3V1.99" />
-              <path d="M8.5 2h7" />
-              <path d="M14 9.3a6.5 6.5 0 1 1-4 0" />
-              <path d="M5.52 16h12.96" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 2v7.31" /><path d="M14 9.3V1.99" /><path d="M8.5 2h7" /><path d="M14 9.3a6.5 6.5 0 1 1-4 0" /><path d="M5.52 16h12.96" />
             </svg>
             <span id="btnSimLabel">Mode Simulasi</span>
           </button>
-
-          <a id="btnExport" class="btn btn-sage-soft" href="/api/export.csv">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>Ekspor CSV</span>
-          </a>
         </div>
       </div>
 
-      <div class="top-bar-divider" aria-hidden="true"></div>
-
-      <div class="top-bar-row">
-        <div class="bar-group">
-          <label class="field-label" for="sampleLabel">Label Sampel:</label>
+      <div class="toolbar-group group-sample">
+        <label class="field-label" for="sampleLabel">Label sampel</label>
+        <div class="toolbar-row">
           <input id="sampleLabel" class="field-input sample-input" type="text" value="Udara Bersih" placeholder="Misal: Sampel Telur Hari 1" />
           <div class="preset-group" role="group" aria-label="Preset label sampel">
             <button type="button" class="chip active" data-label="Udara Bersih">Udara Bersih</button>
@@ -1540,459 +802,339 @@
             <button type="button" class="chip" data-label="Uji Asap">Uji Asap</button>
           </div>
         </div>
+      </div>
 
-        <div class="bar-group">
+      <div class="toolbar-group group-record">
+        <span class="field-label">Perekaman</span>
+        <div class="toolbar-row">
           <label class="record-toggle">
-            <input id="chkRecord" type="checkbox" checked />
-            <span>Rekam Otomatis</span>
+            <input id="chkRecord" type="checkbox" role="switch" checked />
+            <span>Rekam otomatis</span>
           </label>
-
-          <div class="storage-pill" title="Tersimpan permanen di data/enose_data.json & data/enose_log.csv">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <ellipse cx="12" cy="5" rx="9" ry="3" />
-              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-              <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
+          <span class="storage-pill" title="Tersimpan di data/enose_data.json dan data/enose_log.csv">
+            <strong id="totalCount">0 baris</strong><span>tersimpan</span>
+          </span>
+          <a id="btnExport" class="btn btn-sm" href="/api/export.csv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>Tersimpan:</span>
-            <strong id="totalCount">0 baris</strong>
-          </div>
+            <span>Ekspor CSV</span>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Web Serial Unsupported Notice -->
     <div id="serialWarn" class="banner-warn" role="alert">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-        <line x1="12" y1="9" x2="12" y2="13" />
-        <line x1="12" y1="17" x2="12.01" y2="17" />
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
       </svg>
       <div>
-        Browser ini belum mendukung Web Serial API. Buka dashboard ini menggunakan <strong>Google Chrome</strong> atau <strong>Microsoft Edge</strong> di alamat <code>http://localhost:3000</code> agar bisa langsung terhubung ke port COM ESP32-C3 SuperMini.
+        Browser ini belum mendukung Web Serial API. Buka dashboard dengan <strong>Google Chrome</strong> atau <strong>Microsoft Edge</strong> di <code>http://localhost:3000</code> agar bisa terhubung ke port COM ESP32-C3 SuperMini. Mode Simulasi tetap bisa dipakai.
       </div>
     </div>
 
-    <!-- ==================== ROW 2: 4 GLASSMORPHIC SENSOR CARDS ==================== -->
-    <section id="sensors" class="sensor-grid reveal" aria-label="Ringkasan Sensor Multi-Gas">
-      <!-- MQ-2 -->
-      <button type="button" class="sensor-card glass-panel" data-sensor="mq2" style="--sensor-color: var(--sensor-mq2);" aria-pressed="false">
-        <div class="sensor-card-head">
-          <div>
-            <div class="sensor-title-row">
-              <span class="sensor-dot" aria-hidden="true"></span>
-              <span class="sensor-name">MQ-2</span>
-              <span class="sensor-slot">S3 • ADC1 A2</span>
-            </div>
-            <p class="sensor-desc">LPG / Asap</p>
-          </div>
-          <span id="status-mq2" class="sensor-status" data-state="idle">
-            <span class="sensor-status-dot"></span><span>Menunggu</span>
-          </span>
-        </div>
-
-        <div class="sensor-hero">
-          <div class="sensor-reading">
-            <span id="val-mq2" class="sensor-value">--</span>
-            <span class="sensor-unit">V</span>
-          </div>
-          <div class="sensor-spark-wrap">
-            <svg id="spark-mq2" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
-            <span id="delta-mq2" class="sensor-delta">--</span>
-          </div>
-        </div>
-
-        <div class="sensor-progress" aria-hidden="true">
-          <div id="bar-mq2" class="sensor-progress-fill"></div>
-        </div>
-
-        <div class="sensor-foot">
-          <div class="sensor-minmax">
-            <span id="min-mq2">Min: --</span>
-            <span id="max-mq2">Max: --</span>
-          </div>
-          <span id="time-mq2" class="sensor-time">--:--:--</span>
-        </div>
-      </button>
-
-      <!-- MQ-3 -->
-      <button type="button" class="sensor-card glass-panel" data-sensor="mq3" style="--sensor-color: var(--sensor-mq3);" aria-pressed="false">
-        <div class="sensor-card-head">
-          <div>
-            <div class="sensor-title-row">
-              <span class="sensor-dot" aria-hidden="true"></span>
-              <span class="sensor-name">MQ-3</span>
-              <span class="sensor-slot">S4 • ADC1 A3</span>
-            </div>
-            <p class="sensor-desc">Alkohol</p>
-          </div>
-          <span id="status-mq3" class="sensor-status" data-state="idle">
-            <span class="sensor-status-dot"></span><span>Menunggu</span>
-          </span>
-        </div>
-
-        <div class="sensor-hero">
-          <div class="sensor-reading">
-            <span id="val-mq3" class="sensor-value">--</span>
-            <span class="sensor-unit">V</span>
-          </div>
-          <div class="sensor-spark-wrap">
-            <svg id="spark-mq3" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
-            <span id="delta-mq3" class="sensor-delta">--</span>
-          </div>
-        </div>
-
-        <div class="sensor-progress" aria-hidden="true">
-          <div id="bar-mq3" class="sensor-progress-fill"></div>
-        </div>
-
-        <div class="sensor-foot">
-          <div class="sensor-minmax">
-            <span id="min-mq3">Min: --</span>
-            <span id="max-mq3">Max: --</span>
-          </div>
-          <span id="time-mq3" class="sensor-time">--:--:--</span>
-        </div>
-      </button>
-
-      <!-- MQ-4 -->
-      <button type="button" class="sensor-card glass-panel" data-sensor="mq4" style="--sensor-color: var(--sensor-mq4);" aria-pressed="false">
-        <div class="sensor-card-head">
-          <div>
-            <div class="sensor-title-row">
-              <span class="sensor-dot" aria-hidden="true"></span>
-              <span class="sensor-name">MQ-4</span>
-              <span class="sensor-slot">S6 • ADC2 A1</span>
-            </div>
-            <p class="sensor-desc">Metana (CH4)</p>
-          </div>
-          <span id="status-mq4" class="sensor-status" data-state="idle">
-            <span class="sensor-status-dot"></span><span>Menunggu</span>
-          </span>
-        </div>
-
-        <div class="sensor-hero">
-          <div class="sensor-reading">
-            <span id="val-mq4" class="sensor-value">--</span>
-            <span class="sensor-unit">V</span>
-          </div>
-          <div class="sensor-spark-wrap">
-            <svg id="spark-mq4" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
-            <span id="delta-mq4" class="sensor-delta">--</span>
-          </div>
-        </div>
-
-        <div class="sensor-progress" aria-hidden="true">
-          <div id="bar-mq4" class="sensor-progress-fill"></div>
-        </div>
-
-        <div class="sensor-foot">
-          <div class="sensor-minmax">
-            <span id="min-mq4">Min: --</span>
-            <span id="max-mq4">Max: --</span>
-          </div>
-          <span id="time-mq4" class="sensor-time">--:--:--</span>
-        </div>
-      </button>
-
-      <!-- MQ-8 -->
-      <button type="button" class="sensor-card glass-panel" data-sensor="mq8" style="--sensor-color: var(--sensor-mq8);" aria-pressed="false">
-        <div class="sensor-card-head">
-          <div>
-            <div class="sensor-title-row">
-              <span class="sensor-dot" aria-hidden="true"></span>
-              <span class="sensor-name">MQ-8</span>
-              <span class="sensor-slot">S5 • ADC2 A0</span>
-            </div>
-            <p class="sensor-desc">Hidrogen (H2)</p>
-          </div>
-          <span id="status-mq8" class="sensor-status" data-state="idle">
-            <span class="sensor-status-dot"></span><span>Menunggu</span>
-          </span>
-        </div>
-
-        <div class="sensor-hero">
-          <div class="sensor-reading">
-            <span id="val-mq8" class="sensor-value">--</span>
-            <span class="sensor-unit">V</span>
-          </div>
-          <div class="sensor-spark-wrap">
-            <svg id="spark-mq8" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
-            <span id="delta-mq8" class="sensor-delta">--</span>
-          </div>
-        </div>
-
-        <div class="sensor-progress" aria-hidden="true">
-          <div id="bar-mq8" class="sensor-progress-fill"></div>
-        </div>
-
-        <div class="sensor-foot">
-          <div class="sensor-minmax">
-            <span id="min-mq8">Min: --</span>
-            <span id="max-mq8">Max: --</span>
-          </div>
-          <span id="time-mq8" class="sensor-time">--:--:--</span>
-        </div>
-      </button>
-    </section>
-
-    <!-- ==================== ROW 3: LARGE FULL-WIDTH CHART BLOCK ==================== -->
-    <section id="chart-section" class="chart-panel glass-panel-strong reveal" aria-label="Grafik Tegangan Sensor Real-Time">
-      <div class="panel-header">
-        <div class="panel-title-wrap">
-          <div class="panel-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-            </svg>
-          </div>
-          <div>
-            <h2 class="panel-title">Grafik Tegangan Sensor Real-Time</h2>
-            <p class="panel-sub">ADS1115 ADC1 (0x48) &amp; ADC2 (0x49) • Klik kartu sensor untuk menyorot garis</p>
-          </div>
-        </div>
-
-        <div class="bar-group">
-          <select id="chartWindow" class="field-select" aria-label="Rentang data grafik">
-            <option value="30">30 data terakhir</option>
-            <option value="60" selected>60 data terakhir</option>
-            <option value="200">200 data terakhir</option>
-            <option value="0">Semua data</option>
-          </select>
-          <select id="yScaleMode" class="field-select" aria-label="Skala sumbu Y">
-            <option value="fixed" selected>Skala 0 – 5 V</option>
-            <option value="auto">Skala Otomatis</option>
-          </select>
+    <!-- Pembacaan sensor -->
+    <section id="sensors" aria-labelledby="sensorsTitle">
+      <div class="section-head">
+        <div>
+          <h2 id="sensorsTitle" class="section-title">Pembacaan sensor</h2>
+          <p class="section-sub">Tegangan keluaran tiap sensor MQ, skala 0–5 V. Pilih sensor untuk menyorot garisnya di grafik.</p>
         </div>
       </div>
 
-      <div class="legend-bar">
-        <div class="legend-items" id="chartLegend">
-          <button type="button" class="legend-item" data-key="mq2" aria-pressed="true">
-            <span class="legend-swatch" style="background: var(--sensor-mq2);"></span>MQ-2 (S3)
-          </button>
-          <button type="button" class="legend-item" data-key="mq3" aria-pressed="true">
-            <span class="legend-swatch" style="background: var(--sensor-mq3);"></span>MQ-3 (S4)
-          </button>
-          <button type="button" class="legend-item" data-key="mq4" aria-pressed="true">
-            <span class="legend-swatch" style="background: var(--sensor-mq4);"></span>MQ-4 (S6)
-          </button>
-          <button type="button" class="legend-item" data-key="mq8" aria-pressed="true">
-            <span class="legend-swatch" style="background: var(--sensor-mq8);"></span>MQ-8 (S5)
-          </button>
-        </div>
-        <span class="legend-hint">Klik legenda untuk menampilkan / menyembunyikan seri</span>
-      </div>
+      <div class="sensor-grid">
+        <button type="button" class="sensor-card" data-sensor="mq2" style="--sensor-color: var(--sensor-mq2);" aria-pressed="false">
+          <span class="sensor-card-head">
+            <span>
+              <span class="sensor-title-row">
+                <span class="sensor-dot" aria-hidden="true"></span>
+                <span class="sensor-name">MQ-2</span>
+                <span class="sensor-slot">ADC1 A2</span>
+              </span>
+              <span class="sensor-desc">LPG / asap</span>
+            </span>
+            <span id="status-mq2" class="sensor-status" data-state="idle"><span class="sensor-status-dot"></span><span>Menunggu</span></span>
+          </span>
+          <span class="sensor-hero">
+            <span class="sensor-reading"><span id="val-mq2" class="sensor-value">--</span><span class="sensor-unit">V</span></span>
+            <span class="sensor-spark-wrap">
+              <svg id="spark-mq2" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
+              <span id="delta-mq2" class="sensor-delta">--</span>
+            </span>
+          </span>
+          <span class="sensor-progress" aria-hidden="true"><span id="bar-mq2" class="sensor-progress-fill"></span></span>
+          <span class="sensor-foot">
+            <span class="sensor-minmax"><span id="min-mq2">Min: --</span><span id="max-mq2">Max: --</span></span>
+            <span id="time-mq2" class="sensor-time" hidden>--:--:--</span>
+          </span>
+        </button>
 
-      <div class="chart-stage">
-        <canvas id="sensorChart" aria-label="Grafik tegangan sensor MQ-2, MQ-3, MQ-4, dan MQ-8"></canvas>
-        <div id="chartTooltip" class="chart-tooltip" role="tooltip"></div>
+        <button type="button" class="sensor-card" data-sensor="mq3" style="--sensor-color: var(--sensor-mq3);" aria-pressed="false">
+          <span class="sensor-card-head">
+            <span>
+              <span class="sensor-title-row">
+                <span class="sensor-dot" aria-hidden="true"></span>
+                <span class="sensor-name">MQ-3</span>
+                <span class="sensor-slot">ADC1 A3</span>
+              </span>
+              <span class="sensor-desc">Alkohol</span>
+            </span>
+            <span id="status-mq3" class="sensor-status" data-state="idle"><span class="sensor-status-dot"></span><span>Menunggu</span></span>
+          </span>
+          <span class="sensor-hero">
+            <span class="sensor-reading"><span id="val-mq3" class="sensor-value">--</span><span class="sensor-unit">V</span></span>
+            <span class="sensor-spark-wrap">
+              <svg id="spark-mq3" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
+              <span id="delta-mq3" class="sensor-delta">--</span>
+            </span>
+          </span>
+          <span class="sensor-progress" aria-hidden="true"><span id="bar-mq3" class="sensor-progress-fill"></span></span>
+          <span class="sensor-foot">
+            <span class="sensor-minmax"><span id="min-mq3">Min: --</span><span id="max-mq3">Max: --</span></span>
+            <span id="time-mq3" class="sensor-time" hidden>--:--:--</span>
+          </span>
+        </button>
+
+        <button type="button" class="sensor-card" data-sensor="mq4" style="--sensor-color: var(--sensor-mq4);" aria-pressed="false">
+          <span class="sensor-card-head">
+            <span>
+              <span class="sensor-title-row">
+                <span class="sensor-dot" aria-hidden="true"></span>
+                <span class="sensor-name">MQ-4</span>
+                <span class="sensor-slot">ADC2 A1</span>
+              </span>
+              <span class="sensor-desc">Metana (CH₄)</span>
+            </span>
+            <span id="status-mq4" class="sensor-status" data-state="idle"><span class="sensor-status-dot"></span><span>Menunggu</span></span>
+          </span>
+          <span class="sensor-hero">
+            <span class="sensor-reading"><span id="val-mq4" class="sensor-value">--</span><span class="sensor-unit">V</span></span>
+            <span class="sensor-spark-wrap">
+              <svg id="spark-mq4" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
+              <span id="delta-mq4" class="sensor-delta">--</span>
+            </span>
+          </span>
+          <span class="sensor-progress" aria-hidden="true"><span id="bar-mq4" class="sensor-progress-fill"></span></span>
+          <span class="sensor-foot">
+            <span class="sensor-minmax"><span id="min-mq4">Min: --</span><span id="max-mq4">Max: --</span></span>
+            <span id="time-mq4" class="sensor-time" hidden>--:--:--</span>
+          </span>
+        </button>
+
+        <button type="button" class="sensor-card" data-sensor="mq8" style="--sensor-color: var(--sensor-mq8);" aria-pressed="false">
+          <span class="sensor-card-head">
+            <span>
+              <span class="sensor-title-row">
+                <span class="sensor-dot" aria-hidden="true"></span>
+                <span class="sensor-name">MQ-8</span>
+                <span class="sensor-slot">ADC2 A0</span>
+              </span>
+              <span class="sensor-desc">Hidrogen (H₂)</span>
+            </span>
+            <span id="status-mq8" class="sensor-status" data-state="idle"><span class="sensor-status-dot"></span><span>Menunggu</span></span>
+          </span>
+          <span class="sensor-hero">
+            <span class="sensor-reading"><span id="val-mq8" class="sensor-value">--</span><span class="sensor-unit">V</span></span>
+            <span class="sensor-spark-wrap">
+              <svg id="spark-mq8" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
+              <span id="delta-mq8" class="sensor-delta">--</span>
+            </span>
+          </span>
+          <span class="sensor-progress" aria-hidden="true"><span id="bar-mq8" class="sensor-progress-fill"></span></span>
+          <span class="sensor-foot">
+            <span class="sensor-minmax"><span id="min-mq8">Min: --</span><span id="max-mq8">Max: --</span></span>
+            <span id="time-mq8" class="sensor-time" hidden>--:--:--</span>
+          </span>
+        </button>
       </div>
     </section>
 
-    <!-- ==================== ROW 4: GLASSMORPHIC DEVICE, RELAY & SERIAL LOG STRIP ==================== -->
-    <section id="device-relay" class="bottom-strip reveal" aria-label="Status Perangkat, Kontrol Relay, dan Log Serial">
-      <!-- Column 1: Device & Connection Status -->
-      <div class="strip-card glass-panel">
-        <div class="panel-header">
-          <div class="panel-title-wrap">
-            <div class="panel-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="4" width="16" height="16" rx="2" />
-                <rect x="9" y="9" width="6" height="6" />
-                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="panel-title">Perangkat &amp; Koneksi</h2>
-              <p class="panel-sub">ESP32-C3 SuperMini &amp; Web Serial</p>
-            </div>
+    <!-- Grafik + sesi sampel -->
+    <div class="analysis-grid">
+      <section id="chart-section" class="panel chart-panel" aria-labelledby="chartTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="chartTitle" class="section-title">Grafik tegangan real-time</h2>
+            <p class="section-sub">ADS1115 ADC1 (0x48): MQ-2, MQ-3 &nbsp;/&nbsp; ADC2 (0x49): MQ-8, MQ-4</p>
+          </div>
+          <div class="section-actions">
+            <label class="sr-only" for="chartWindow">Rentang data grafik</label>
+            <select id="chartWindow" class="field-select is-compact">
+              <option value="30">30 data terakhir</option>
+              <option value="60" selected>60 data terakhir</option>
+              <option value="200">200 data terakhir</option>
+              <option value="0">Semua data</option>
+            </select>
+            <label class="sr-only" for="yScaleMode">Skala sumbu Y</label>
+            <select id="yScaleMode" class="field-select is-compact">
+              <option value="fixed" selected>Skala 0–5 V</option>
+              <option value="auto">Skala otomatis</option>
+            </select>
           </div>
         </div>
 
+        <div class="legend-bar">
+          <div class="legend-items" id="chartLegend" role="group" aria-label="Tampilkan atau sembunyikan seri">
+            <button type="button" class="legend-item" data-key="mq2" aria-pressed="true"><span class="legend-swatch" style="background: var(--sensor-mq2);"></span>MQ-2</button>
+            <button type="button" class="legend-item" data-key="mq3" aria-pressed="true"><span class="legend-swatch" style="background: var(--sensor-mq3);"></span>MQ-3</button>
+            <button type="button" class="legend-item" data-key="mq4" aria-pressed="true"><span class="legend-swatch" style="background: var(--sensor-mq4);"></span>MQ-4</button>
+            <button type="button" class="legend-item" data-key="mq8" aria-pressed="true"><span class="legend-swatch" style="background: var(--sensor-mq8);"></span>MQ-8</button>
+          </div>
+          <span class="legend-hint">Klik seri untuk menampilkan atau menyembunyikan</span>
+        </div>
+
+        <div class="chart-stage">
+          <canvas id="sensorChart" aria-label="Grafik tegangan sensor MQ-2, MQ-3, MQ-4, dan MQ-8 terhadap waktu"></canvas>
+          <div id="chartTooltip" class="chart-tooltip" role="tooltip"></div>
+        </div>
+        <div id="labelBand" class="label-band" aria-label="Label sampel sepanjang rentang grafik"></div>
+
+        <div class="window-stats-wrap">
+          <table class="window-stats" aria-label="Ringkasan statistik dalam rentang grafik">
+            <thead>
+              <tr><th scope="col">Sensor</th><th scope="col">Terakhir</th><th scope="col">Rata-rata</th><th scope="col">Min</th><th scope="col">Maks</th><th scope="col">Perubahan</th></tr>
+            </thead>
+            <tbody id="windowStats">
+              <tr><td colspan="6" class="ws-muted">Statistik muncul setelah ada data di rentang grafik.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="panel session-panel" aria-labelledby="sessionTitle">
+        <div>
+          <h2 id="sessionTitle" class="section-title">Sesi sampel</h2>
+          <p class="section-sub">Dihitung dari data yang tercatat.</p>
+        </div>
+        <dl class="session-list">
+          <div class="session-item"><dt>Label aktif</dt><dd id="ctxLabel" class="is-large">Udara Bersih</dd></div>
+          <div class="session-item"><dt>Sampel terakhir</dt><dd id="ctxRun">Belum ada</dd></div>
+          <div class="session-item"><dt>Durasi sampel ini</dt><dd id="ctxDuration">Belum ada</dd></div>
+          <div class="session-item"><dt>Pembacaan terakhir</dt><dd id="ctxLast">Belum ada</dd></div>
+        </dl>
+        <div>
+          <div id="ctxState" class="session-state" data-state="idle"><span class="session-state-dot" aria-hidden="true"></span><span id="ctxStateText">Menunggu sumber data</span></div>
+          <p class="session-note" style="margin-top: 12px;">Nilai di dashboard ini adalah tegangan sensor mentah. Belum ada model kalibrasi yang tervalidasi, jadi dashboard tidak menilai apakah telur layak dikonsumsi.</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Perangkat, relay, log -->
+    <section id="device-relay" class="bottom-strip" aria-label="Perangkat, relay, dan log serial">
+      <div class="panel strip-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Perangkat &amp; koneksi</h2>
+            <p class="section-sub">ESP32-C3 SuperMini via Web Serial</p>
+          </div>
+        </div>
         <div class="device-list">
-          <div class="device-row">
-            <span class="device-key">ESP32-C3 SuperMini</span>
-            <span id="devEspState" class="device-val state-muted">Terputus</span>
-          </div>
-          <div class="device-row">
-            <span class="device-key">Web Serial API</span>
-            <span id="devSerialState" class="device-val state-info">Tersedia — Siaga</span>
-          </div>
-          <div class="device-row">
-            <span class="device-key">Port COM / USB</span>
-            <span id="devComPort" class="device-val state-muted">Belum dipilih</span>
-          </div>
-          <div class="device-row">
-            <span class="device-key">Mode Simulasi</span>
-            <span id="devSimState" class="device-val state-muted">Nonaktif</span>
-          </div>
-          <div class="device-row">
-            <span class="device-key">Komunikasi Data</span>
-            <span id="devCommState" class="device-val state-muted">Menunggu data</span>
-          </div>
+          <div class="device-row"><span class="device-key">ESP32-C3</span><span id="devEspState" class="device-val state-muted">Terputus</span></div>
+          <div class="device-row"><span class="device-key">Web Serial API</span><span id="devSerialState" class="device-val state-info">Tersedia — Siaga</span></div>
+          <div class="device-row"><span class="device-key">Port COM / USB</span><span id="devComPort" class="device-val state-muted">Belum dipilih</span></div>
+          <div class="device-row"><span class="device-key">Mode simulasi</span><span id="devSimState" class="device-val state-muted">Nonaktif</span></div>
+          <div class="device-row"><span class="device-key">Komunikasi data</span><span id="devCommState" class="device-val state-muted">Menunggu data</span></div>
         </div>
       </div>
 
-      <!-- Column 2: Relay Controls (Separate Panel) -->
-      <div id="relayPanel" class="strip-card glass-panel" data-available="false">
-        <div class="panel-header">
-          <div class="panel-title-wrap">
-            <div class="panel-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
-                <line x1="12" y1="2" x2="12" y2="12" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="panel-title">Kontrol Relay</h2>
-              <p class="panel-sub">Aktuator GPIO ESP32-C3</p>
-            </div>
+      <div id="relayPanel" class="panel strip-card" data-available="false">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Kontrol relay</h2>
+            <p class="section-sub">Aktuator pada GPIO ESP32-C3</p>
           </div>
         </div>
-
         <div id="relayStateBox" class="relay-state-box" data-relay-state="unavailable">
-          <span class="relay-state-label">Status Relay</span>
-          <span class="relay-state-value">
-            <span class="relay-state-dot" aria-hidden="true"></span>
-            <span id="relayStateText">Tidak Tersedia</span>
-          </span>
+          <span class="relay-state-label">Status relay</span>
+          <span class="relay-state-value"><span class="relay-state-dot" aria-hidden="true"></span><span id="relayStateText">Tidak Tersedia</span></span>
         </div>
-
         <div class="relay-controls-grid">
           <div class="relay-pin-wrap">
             <label class="field-label" for="relayPinInput">GPIO</label>
             <input id="relayPinInput" class="field-input relay-pin-input" type="number" min="0" max="21" value="5" />
           </div>
-          <button id="btnRelayOn" type="button" class="btn btn-sm btn-sage-soft btn-relay-on">ON</button>
-          <button id="btnRelayOff" type="button" class="btn btn-sm btn-danger-soft btn-relay-off">OFF</button>
+          <button id="btnRelayOn" type="button" class="btn btn-relay-on">Nyalakan</button>
+          <button id="btnRelayOff" type="button" class="btn btn-relay-off">Matikan</button>
         </div>
-
-        <button id="btnScanRelay" type="button" class="btn btn-sm">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <span>Scan Pin Relay Otomatis</span>
+        <button id="btnScanRelay" type="button" class="btn btn-sm btn-quiet" style="align-self: flex-start;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          <span>Scan pin relay otomatis</span>
         </button>
-
-        <p class="relay-note">
-          Tutup <strong>Serial Monitor</strong> di Arduino IDE sebelum klik <em>Hubungkan ESP32</em> agar port COM tidak bentrok.
-        </p>
+        <p class="relay-note">Tutup Serial Monitor di Arduino IDE sebelum menghubungkan ESP32 agar port COM tidak bentrok.</p>
       </div>
 
-      <!-- Column 3: Serial Log -->
-      <div class="strip-card glass-panel serial-col">
-        <div class="panel-header">
-          <div class="panel-title-wrap">
-            <div class="panel-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="4 17 10 11 4 5" />
-                <line x1="12" y1="19" x2="20" y2="19" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="panel-title">Log Serial</h2>
-              <p class="panel-sub">Diagnostik I2C &amp; perintah</p>
-            </div>
+      <div class="panel strip-card serial-col">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Log serial</h2>
+            <p class="section-sub">Diagnostik I2C dan perintah</p>
           </div>
-          <button id="btnClearLog" type="button" class="btn btn-sm">Bersihkan</button>
+          <button id="btnClearLog" type="button" class="btn btn-sm btn-quiet">Bersihkan</button>
         </div>
-
         <div id="serialLog" class="serial-log" role="log" aria-live="polite">Menunggu koneksi ESP32 atau Mode Simulasi...</div>
       </div>
     </section>
 
-    <!-- ==================== ROW 5: DATA LOGGING & OBSERVATION TABLE ==================== -->
-    <section id="table-section" class="table-panel glass-panel-strong reveal" aria-label="Tabel Data Pengamatan">
-      <div class="panel-header">
-        <div class="panel-title-wrap">
-          <div class="panel-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <line x1="3" y1="9" x2="21" y2="9" />
-              <line x1="3" y1="15" x2="21" y2="15" />
-              <line x1="9" y1="9" x2="9" y2="21" />
-            </svg>
-          </div>
-          <div>
-            <h2 class="panel-title">Tabel Data Pengamatan</h2>
-            <p class="panel-sub"><span id="tableInfo">0 data</span></p>
-          </div>
+    <!-- Tabel -->
+    <section id="table-section" class="panel" aria-labelledby="tableTitle">
+      <div class="section-head">
+        <div>
+          <h2 id="tableTitle" class="section-title">Riwayat pengamatan</h2>
+          <p class="section-sub"><span id="tableInfo">0 data</span></p>
         </div>
-
-        <div class="bar-group">
+        <div class="section-actions">
           <button id="btnRefresh" type="button" class="btn btn-sm" title="Muat ulang dari penyimpanan server">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <polyline points="21 3 21 9 15 9" />
-            </svg>
-            <span>Refresh</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" /></svg>
+            <span>Muat ulang</span>
           </button>
-
-          <a class="btn btn-sm btn-sage-soft" href="/api/export.csv">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
+          <a class="btn btn-sm" href="/api/export.csv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
             <span>Ekspor CSV</span>
           </a>
-
           <button id="btnClear" type="button" class="btn btn-sm btn-danger-soft" title="Hapus semua data pengamatan">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="3 6 5 6 21 6" />
-              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-              <path d="M10 11v6M14 11v6" />
-            </svg>
-            <span>Reset Data</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /></svg>
+            <span>Hapus semua data</span>
           </button>
         </div>
       </div>
 
       <div class="table-toolbar">
-        <div class="bar-group">
+        <div class="table-filters">
           <div class="search-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input id="filterSearch" class="field-input" type="text" placeholder="Filter label sampel..." aria-label="Filter label sampel" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            <input id="filterSearch" class="field-input" type="search" placeholder="Cari label, waktu, atau nomor" aria-label="Cari label, waktu, atau nomor" />
           </div>
-
-          <select id="filterSource" class="field-select" aria-label="Filter sumber data">
-            <option value="all" selected>Semua Sumber</option>
+          <label class="sr-only" for="filterSource">Filter sumber data</label>
+          <select id="filterSource" class="field-select">
+            <option value="all" selected>Semua sumber</option>
             <option value="ESP32">ESP32</option>
             <option value="Simulasi">Simulasi</option>
           </select>
-
-          <button id="btnResetFilter" type="button" class="btn btn-sm" style="display: none;">Reset Filter</button>
+          <button id="btnResetFilter" type="button" class="btn btn-sm btn-quiet" style="display: none;">Hapus filter</button>
         </div>
-
-        <div class="table-meta-foot">
-          File penyimpanan: <code>data/enose_data.json</code> &amp; <code>data/enose_log.csv</code>
-        </div>
+        <div class="table-meta-foot">Disimpan di <code>data/enose_data.json</code> dan <code>data/enose_log.csv</code></div>
       </div>
 
       <div class="table-container">
         <table class="data-table">
           <thead>
             <tr>
-              <th>No</th>
-              <th>Waktu</th>
-              <th>Label Sampel</th>
-              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq2)"></span>MQ-2 (S3)</span></th>
-              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq3)"></span>MQ-3 (S4)</span></th>
-              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq4)"></span>MQ-4 (S6)</span></th>
-              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq8)"></span>MQ-8 (S5)</span></th>
-              <th>Relay</th>
-              <th>Sumber</th>
+              <th scope="col">No</th>
+              <th scope="col">Waktu</th>
+              <th scope="col">Label sampel</th>
+              <th scope="col" class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq2)"></span>MQ-2 (V)</span></th>
+              <th scope="col" class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq3)"></span>MQ-3 (V)</span></th>
+              <th scope="col" class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq4)"></span>MQ-4 (V)</span></th>
+              <th scope="col" class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq8)"></span>MQ-8 (V)</span></th>
+              <th scope="col">Relay</th>
+              <th scope="col">Sumber</th>
             </tr>
           </thead>
           <tbody id="tableBody">
             <tr>
               <td colspan="9" class="empty-state">
                 <div class="empty-state-inner">
-                  <div class="empty-state-title">Belum ada data pengamatan tersimpan</div>
-                  <div class="empty-state-desc">Hubungkan ESP32-C3 SuperMini melalui Web Serial atau aktifkan Mode Simulasi untuk mulai merekam pembacaan sensor.</div>
+                  <div class="empty-state-title">Memuat data tersimpan…</div>
                 </div>
               </td>
             </tr>
@@ -2000,13 +1142,10 @@
         </table>
       </div>
     </section>
-  </div>
+  </main>
 
-  <!-- Smooth Scroll-to-Top Button -->
   <button id="btnScrollTop" class="scroll-top-btn" type="button" aria-label="Kembali ke atas" title="Kembali ke atas">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="18 15 12 9 6 15" />
-    </svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15" /></svg>
   </button>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -2029,10 +1168,10 @@
 
     const visibleSeries = { mq2: true, mq3: true, mq4: true, mq8: true };
     const SERIES_META = [
-      { key: 'mq2', label: 'MQ-2 (S3)', color: '#C96B54' },
-      { key: 'mq3', label: 'MQ-3 (S4)', color: '#6B91A5' },
-      { key: 'mq4', label: 'MQ-4 (S6)', color: '#D99A22' },
-      { key: 'mq8', label: 'MQ-8 (S5)', color: '#647A53' }
+      { key: 'mq2', label: 'MQ-2', color: '#C66B4E' },
+      { key: 'mq3', label: 'MQ-3', color: '#60869A' },
+      { key: 'mq4', label: 'MQ-4', color: '#D1A23C' },
+      { key: 'mq8', label: 'MQ-8', color: '#71845B' }
     ];
 
     // Buffer untuk parser kompatibel sketch versi lama ([S3]..[S6])
@@ -2286,7 +1425,7 @@
     function renderSparkline(svgEl, values, color, isHighlighted) {
       const valid = values.filter((v) => Number.isFinite(v) && v >= 0);
       if (valid.length < 2) {
-        svgEl.innerHTML = `<line x1="2" y1="14" x2="76" y2="14" stroke="#E5E0D5" stroke-width="1.5" stroke-dasharray="3 3" />`;
+        svgEl.innerHTML = `<line x1="2" y1="14" x2="76" y2="14" stroke="#E5E4DC" stroke-width="1.5" stroke-dasharray="3 3" />`;
         return;
       }
       const W = 78, H = 28, px = 3, py = 4;
@@ -2300,7 +1439,7 @@
       const pts = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
       const [lx, ly] = coords[coords.length - 1];
       const halo = isHighlighted
-        ? `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="5" fill="rgba(242,193,78,0.5)" />`
+        ? `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="5" fill="rgba(217,164,65,0.45)" />`
         : '';
       svgEl.innerHTML =
         `<polyline fill="none" stroke="${color}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />` +
@@ -2436,12 +1575,12 @@
           <td class="cell-id">#${r.id}</td>
           <td class="cell-time">${escapeHtml(r.timestamp)}</td>
           <td class="cell-label">${escapeHtml(r.label)}</td>
-          <td class="col-num cell-volt" style="color:var(--sensor-mq2);">${Number(r.mq2).toFixed(3)} V</td>
-          <td class="col-num cell-volt" style="color:var(--sensor-mq3);">${Number(r.mq3).toFixed(3)} V</td>
-          <td class="col-num cell-volt" style="color:var(--sensor-mq4);">${Number(r.mq4).toFixed(3)} V</td>
-          <td class="col-num cell-volt" style="color:var(--sensor-mq8);">${Number(r.mq8).toFixed(3)} V</td>
+          <td class="col-num cell-volt">${Number(r.mq2).toFixed(3)}</td>
+          <td class="col-num cell-volt">${Number(r.mq3).toFixed(3)}</td>
+          <td class="col-num cell-volt">${Number(r.mq4).toFixed(3)}</td>
+          <td class="col-num cell-volt">${Number(r.mq8).toFixed(3)}</td>
           <td><span class="relay-tag ${r.relay ? 'on' : 'off'}">${r.relay ? 'ON' : 'OFF'}</span></td>
-          <td class="cell-source">${escapeHtml(r.source || 'ESP32')}</td>
+          <td class="cell-source"><span class="source-tag" data-source="${escapeHtml(r.source || 'ESP32')}">${escapeHtml(r.source || 'ESP32')}</span></td>
         </tr>
       `).join('');
     }
@@ -2506,7 +1645,7 @@
       }
 
       // Grid & Y labels
-      ctx.font = '11px Inter, Segoe UI, sans-serif';
+      ctx.font = '11px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       const ySteps = 5;
@@ -2515,18 +1654,18 @@
         const y = pad.top + plotH * (1 - t);
         const val = yMin + (yMax - yMin) * t;
 
-        ctx.strokeStyle = i === 0 ? '#E5E0D5' : 'rgba(229, 224, 213, 0.75)';
+        ctx.strokeStyle = i === 0 ? '#E5E4DC' : '#EFEEE8';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(pad.left, y);
         ctx.lineTo(W - pad.right, y);
         ctx.stroke();
 
-        ctx.fillStyle = '#73776D';
+        ctx.fillStyle = '#6A6D65';
         ctx.fillText(val.toFixed(2), pad.left - 10, y);
       }
 
-      ctx.strokeStyle = '#E5E0D5';
+      ctx.strokeStyle = '#E5E4DC';
       ctx.lineWidth = 1;
       ctx.strokeRect(pad.left, pad.top, plotW, plotH);
 
@@ -2536,20 +1675,20 @@
       ctx.rotate(-Math.PI / 2);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '600 11px Inter, Segoe UI, sans-serif';
-      ctx.fillStyle = '#73776D';
+      ctx.font = '600 11px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#6A6D65';
       ctx.fillText('Tegangan (V)', 0, 0);
       ctx.restore();
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.font = '600 11px Inter, Segoe UI, sans-serif';
-      ctx.fillStyle = '#73776D';
+      ctx.font = '600 11px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#6A6D65';
       ctx.fillText('Waktu Pengamatan', pad.left + plotW / 2, H - 5);
 
       if (data.length === 0) {
-        ctx.fillStyle = '#73776D';
-        ctx.font = '500 13px Inter, Segoe UI, sans-serif';
+        ctx.fillStyle = '#6A6D65';
+        ctx.font = '500 13px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('Belum ada data. Hubungkan ESP32 atau aktifkan Mode Simulasi.', pad.left + plotW / 2, pad.top + plotH / 2);
@@ -2565,18 +1704,18 @@
       const xTicks = Math.min(6, data.length);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.font = '10.5px Inter, Segoe UI, sans-serif';
+      ctx.font = '10.5px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
       for (let t = 0; t < xTicks; t++) {
         const idx = xTicks === 1 ? 0 : Math.round((t / (xTicks - 1)) * (data.length - 1));
         const x = xFor(idx);
         if (t > 0 && t < xTicks - 1) {
-          ctx.strokeStyle = 'rgba(229, 224, 213, 0.55)';
+          ctx.strokeStyle = '#EFEEE8';
           ctx.beginPath();
           ctx.moveTo(x, pad.top);
           ctx.lineTo(x, pad.top + plotH);
           ctx.stroke();
         }
-        ctx.fillStyle = '#73776D';
+        ctx.fillStyle = '#6A6D65';
         ctx.fillText(extractTime(data[idx].timestamp), x, pad.top + plotH + 7);
       }
 
@@ -2614,7 +1753,7 @@
         if (Number.isFinite(lastVal) && lastVal >= 0) {
           const lx = xFor(lastIdx), ly = yFor(lastVal);
           if (selectedSensor === s.key) {
-            ctx.fillStyle = 'rgba(242, 193, 78, 0.45)';
+            ctx.fillStyle = 'rgba(217, 164, 65, 0.4)';
             ctx.beginPath();
             ctx.arc(lx, ly, 7.5, 0, Math.PI * 2);
             ctx.fill();
@@ -2632,7 +1771,7 @@
 
       if (hoverIdx >= 0 && hoverIdx < data.length) {
         const hx = xFor(hoverIdx);
-        ctx.strokeStyle = 'rgba(115, 119, 109, 0.45)';
+        ctx.strokeStyle = 'rgba(32, 37, 31, 0.35)';
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -2673,7 +1812,7 @@
         <div class="tooltip-head">#${r.id} &bull; ${escapeHtml(r.timestamp)}</div>
         <div class="tooltip-label">Sampel: ${escapeHtml(r.label)} (${escapeHtml(r.source || 'ESP32')})</div>
         <div class="tooltip-rows">
-          ${SERIES_META.map((s) => `
+          ${SERIES_META.filter((s) => visibleSeries[s.key]).map((s) => `
             <div class="tooltip-row">
               <span class="tooltip-sensor"><span class="tooltip-dot" style="background:${s.color}"></span>${s.label}</span>
               <span class="tooltip-val">${Number(r[s.key]).toFixed(3)} V</span>
@@ -3004,6 +2143,207 @@
     updateDevicePanel();
     updateRelayUI();
     loadFromStorage(false);
+  </script>
+  <script>
+    // ===================== LAPISAN TAMPILAN =====================
+    // Hanya membaca state yang sudah ada (allReadings, lastReceiveInfo, dst.) dan
+    // menulis ke elemen tampilan. Tidak mengubah serial, penyimpanan, atau simulasi.
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const pill = $('statusPill');
+      const modeChip = $('modeChip');
+      const modeDetail = $('modeDetail');
+      const ctxLabel = $('ctxLabel');
+      const ctxRun = $('ctxRun');
+      const ctxDuration = $('ctxDuration');
+      const ctxLast = $('ctxLast');
+      const ctxState = $('ctxState');
+      const ctxStateText = $('ctxStateText');
+      const labelBand = $('labelBand');
+      const windowStats = $('windowStats');
+      const btnConnect = $('btnConnect');
+      const btnRefresh = $('btnRefresh');
+      const relayPanel = $('relayPanel');
+      const relayButtons = ['btnRelayOn', 'btnRelayOff', 'btnScanRelay'].map($);
+
+      let connecting = false;
+      let connectTick = false;
+
+      function parseTs(ts) {
+        const s = String(ts || '').trim();
+        const full = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2})[.:](\d{2})[.:](\d{2})/.exec(s);
+        if (full) return new Date(+full[1], +full[2] - 1, +full[3], +full[4], +full[5], +full[6]);
+        const time = /^(\d{1,2})[.:](\d{2})[.:](\d{2})$/.exec(s);
+        if (time) { const d = new Date(); d.setHours(+time[1], +time[2], +time[3], 0); return d; }
+        return null;
+      }
+
+      function formatDuration(ms) {
+        const sec = Math.max(0, Math.round(ms / 1000));
+        if (sec < 60) return `${sec} dtk`;
+        const m = Math.floor(sec / 60), s = sec % 60;
+        if (m < 60) return `${m} mnt ${s} dtk`;
+        const h = Math.floor(m / 60);
+        return `${h} jam ${m % 60} mnt`;
+      }
+
+      function currentMode() {
+        if (pill.classList.contains('connected')) {
+          return String(lastReceiveInfo.text).startsWith('Terhubung') ? 'waiting' : 'live';
+        }
+        if (pill.classList.contains('sim')) return 'sim';
+        if (pill.classList.contains('error')) return 'error';
+        if (connecting) return 'connecting';
+        return 'offline';
+      }
+
+      const MODE_TEXT = {
+        live: 'Live',
+        waiting: 'Menunggu data',
+        connecting: 'Menghubungkan',
+        sim: 'Simulasi',
+        error: 'Koneksi gagal',
+        offline: 'Offline'
+      };
+
+      function modeDescription(mode) {
+        switch (mode) {
+          case 'live': return `Data langsung dari ESP32 melalui ${connectedPortLabel}.`;
+          case 'waiting': return 'Port terbuka. Menunggu baris DATA pertama dari ESP32.';
+          case 'connecting': return 'Pilih port ESP32 di jendela browser.';
+          case 'sim': return 'Data sintetis 1 per detik, bukan pembacaan sensor.';
+          case 'error': return 'Port COM gagal dibuka. Tutup Serial Monitor Arduino IDE, lalu coba lagi.';
+          default: return allReadings.length
+            ? 'Tidak ada sumber aktif. Menampilkan data tersimpan.'
+            : 'Tidak ada sumber data aktif.';
+        }
+      }
+
+      function latestRun() {
+        const n = allReadings.length;
+        if (!n) return null;
+        const last = allReadings[n - 1];
+        let i = n - 1;
+        while (i > 0 && allReadings[i - 1].label === last.label && allReadings[i - 1].source === last.source) i--;
+        return { first: allReadings[i], last, count: n - i };
+      }
+
+      function renderStatus() {
+        const mode = currentMode();
+        modeChip.dataset.mode = mode;
+        modeChip.textContent = MODE_TEXT[mode];
+        modeDetail.textContent = modeDescription(mode);
+        btnConnect.setAttribute('aria-busy', String(mode === 'connecting'));
+      }
+
+      function renderSession() {
+        ctxLabel.textContent = elSampleLabel.value.trim() || 'Pengamatan';
+
+        const run = latestRun();
+        if (run) {
+          ctxRun.innerHTML = `${escapeHtml(run.last.label || 'Tanpa label')} <span class="muted">(${escapeHtml(run.last.source || 'ESP32')}), ${run.count} pembacaan</span>`;
+          const a = parseTs(run.first.timestamp), b = parseTs(run.last.timestamp);
+          ctxDuration.textContent = a && b && run.count > 1 ? formatDuration(b - a) : 'Baru 1 pembacaan';
+          ctxLast.textContent = run.last.timestamp || 'Tanpa waktu';
+        } else {
+          ctxRun.textContent = 'Belum ada';
+          ctxDuration.textContent = 'Belum ada';
+          ctxLast.textContent = 'Belum ada';
+        }
+
+        const active = isSerialConnected || Boolean(simTimer);
+        let state = 'idle', text = 'Menunggu sumber data';
+        if (active && elChkRecord.checked) { state = 'recording'; text = simTimer ? 'Merekam data simulasi' : 'Merekam ke penyimpanan'; }
+        else if (active) { state = 'viewing'; text = 'Sumber aktif, rekam otomatis mati'; }
+        else if (allReadings.length) { text = 'Tidak ada sumber aktif'; }
+        ctxState.dataset.state = state;
+        ctxStateText.textContent = text;
+      }
+
+      function renderChartExtras() {
+        const data = getChartData();
+
+        // Pita label sampel sepanjang rentang grafik
+        const runs = [];
+        for (const r of data) {
+          const prev = runs[runs.length - 1];
+          if (prev && prev.label === r.label && prev.source === r.source) prev.count++;
+          else runs.push({ label: r.label || 'Tanpa label', source: r.source || 'ESP32', count: 1 });
+        }
+        labelBand.innerHTML = runs.map((g) =>
+          `<span class="label-seg" data-source="${escapeHtml(g.source)}" style="flex-grow:${g.count}" title="${escapeHtml(g.label)} (${escapeHtml(g.source)}), ${g.count} pembacaan">${escapeHtml(g.label)}</span>`
+        ).join('');
+
+        // Statistik per sensor dalam rentang grafik
+        const rows = SERIES_META.filter((s) => visibleSeries[s.key]).map((s) => {
+          const vals = data.map((r) => Number(r[s.key])).filter((v) => Number.isFinite(v) && v >= 0);
+          const name = `<span class="ws-name"><span class="ws-swatch" style="background:${s.color}"></span>${s.label}</span>`;
+          if (!vals.length) return `<tr><td>${name}</td><td colspan="5" class="ws-muted">Tidak ada pembacaan valid</td></tr>`;
+          const last = vals[vals.length - 1];
+          const mean = vals.reduce((a, v) => a + v, 0) / vals.length;
+          const change = last - vals[0];
+          const changeText = Math.abs(change) < 0.0005 ? '0.000' : (change > 0 ? '+' : '−') + Math.abs(change).toFixed(3);
+          return `<tr><td>${name}</td><td>${last.toFixed(3)} V</td><td>${mean.toFixed(3)} V</td><td>${Math.min(...vals).toFixed(3)} V</td><td>${Math.max(...vals).toFixed(3)} V</td><td>${changeText} V</td></tr>`;
+        });
+        windowStats.innerHTML = !data.length
+          ? '<tr><td colspan="6" class="ws-muted">Statistik muncul setelah ada data di rentang grafik.</td></tr>'
+          : rows.length ? rows.join('') : '<tr><td colspan="6" class="ws-muted">Semua seri disembunyikan.</td></tr>';
+      }
+
+      function renderRelayAvailability() {
+        const off = relayPanel.dataset.available !== 'true';
+        relayButtons.forEach((b) => b.setAttribute('aria-disabled', String(off)));
+      }
+
+      let queued = false;
+      function renderAll() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          renderStatus();
+          renderSession();
+          renderChartExtras();
+          renderRelayAvailability();
+        });
+      }
+
+      // Perubahan status: lepas status "menghubungkan" kecuali mutasi terjadi di klik yang sama.
+      new MutationObserver(() => {
+        if (!connectTick) connecting = false;
+        renderAll();
+      }).observe(pill, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true });
+
+      // Setiap pembaruan data menyentuh elemen ini.
+      const watch = { childList: true, subtree: true, characterData: true };
+      new MutationObserver(renderAll).observe($('headerLastUpdate'), watch);
+      new MutationObserver(renderAll).observe($('devCommState'), watch);
+      new MutationObserver(() => { btnRefresh.removeAttribute('aria-busy'); renderAll(); }).observe($('totalCount'), watch);
+      new MutationObserver(renderAll).observe(relayPanel, { attributes: true, attributeFilter: ['data-available'] });
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#btnConnect') && !isSerialConnected && supportsWebSerial) {
+          connecting = true;
+          connectTick = true;
+          setTimeout(() => { connectTick = false; }, 0);
+          renderAll();
+        }
+        if (e.target.closest('.chip, .legend-item')) renderAll();
+      }, true);
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.chip, .legend-item')) renderAll();
+      });
+
+      btnRefresh.addEventListener('click', () => {
+        btnRefresh.setAttribute('aria-busy', 'true');
+        setTimeout(() => btnRefresh.removeAttribute('aria-busy'), 5000);
+      });
+      elSampleLabel.addEventListener('input', renderAll);
+      elChkRecord.addEventListener('change', renderAll);
+      elChartWindow.addEventListener('change', renderAll);
+
+      renderAll();
+    })();
   </script>
 </body>
 </html>
