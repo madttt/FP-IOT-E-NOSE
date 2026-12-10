@@ -269,7 +269,7 @@ ensureStorage();
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log('====================================================');
-  console.log(` E-Nose 5-MQ + DHT22 Dashboard aktif di: http://localhost:${PORT}`);
+  console.log(` E-Nose 5-MQ + DHT22 Dashboard aktif di: http://127.0.0.1:${PORT}`);
   console.log(` Penyimpanan JSON : ${JSON_FILE}`);
   console.log(` Penyimpanan CSV  : ${CSV_FILE}`);
   console.log(` Kolom DHT22 CSV  : ${ENABLE_DHT22_COLUMNS ? 'AKTIF (Suhu °C & Kelembapan %)' : 'NONAKTIF'}`);

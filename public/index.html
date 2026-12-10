@@ -2085,7 +2085,7 @@
         <div class="relay-controls-grid">
           <div class="relay-pin-wrap">
             <label class="field-label" for="relayPinInput">GPIO</label>
-            <input id="relayPinInput" class="field-input relay-pin-input" type="number" min="0" max="21" value="5" />
+            <input id="relayPinInput" class="field-input relay-pin-input" type="number" min="0" max="21" value="10" />
           </div>
           <button id="btnRelayOn" type="button" class="btn btn-sm btn-sage-soft btn-relay-on">ON</button>
           <button id="btnRelayOff" type="button" class="btn btn-sm btn-danger-soft btn-relay-off">OFF</button>
@@ -2276,6 +2276,10 @@
       { key: 'hum',  label: 'Kelembapan (%)',  unit: '%',  maxScale: 100, color: '#4B89A8' }
     ];
     let warnedOldFirmware = false;
+    // Data DHT22 saja (baris "ENV,temp,hum") saat ADS1115/MQ belum terbaca.
+    // Ditampilkan di kartu & grafik Suhu/Kelembapan, tidak disimpan ke log/CSV.
+    let liveEnvReadings = [];
+    let envOnlyMode = false;
 
     // Buffer untuk parser kompatibel sketch versi lama ([S3]..[S6])
     let legacyBuf = {};
@@ -2727,7 +2731,13 @@
       });
 
       // Update kartu Suhu (°C) & Kelembapan (%) dari DHT22
+      // (mode ENV: pakai data DHT22 saja selama sensor MQ belum terbaca)
+      const envSource = (envOnlyMode && liveEnvReadings.length) ? liveEnvReadings : source;
       ENV_META.forEach(({ key, unit, maxScale, color }) => {
+        const source = envSource;
+        const latest = source[source.length - 1];
+        const prev = source.length >= 2 ? source[source.length - 2] : null;
+        const recent = source.slice(-20);
         const valEl = document.getElementById('val-' + key);
         const barEl = document.getElementById('bar-' + key);
         const minEl = document.getElementById('min-' + key);
@@ -3141,7 +3151,7 @@
       envCtx.fillStyle = '#FFFFFF';
       envCtx.fillRect(pad.left, pad.top, plotW, plotH);
 
-      const data = getChartData();
+      const data = (envOnlyMode && liveEnvReadings.length) ? liveEnvReadings.slice(-120) : getChartData();
       envChartPoints = data;
 
       const hasAnyEnv = data.some((r) =>
@@ -3349,6 +3359,7 @@
         const parts = line.split(',');
         if (parts.length >= 7) {
           warnedOldFirmware = false;
+          envOnlyMode = false;
           const mq2 = parseFloat(parts[1]);
           const mq3 = parseFloat(parts[2]);
           const mq4 = parseFloat(parts[3]);
@@ -3375,6 +3386,27 @@
           warnedOldFirmware = true;
           appendLog('Format 4 sensor lama terdeteksi! Upload enose_esp32c3.ino terbaru untuk membaca 5 sensor (termasuk MQ-135).', 'log-err');
           showToast('Upload kode enose_esp32c3.ino terbaru ke ESP32 terlebih dahulu.');
+        }
+        return;
+      }
+
+      // Format DHT22 saja: ENV,temp,hum (dikirim saat sensor MQ belum terbaca)
+      if (line.startsWith('ENV,')) {
+        const parts = line.split(',');
+        const temp = parseFloat(parts[1]);
+        const hum = parseFloat(parts[2]);
+        if (Number.isFinite(temp) && temp > -100 && Number.isFinite(hum) && hum >= 0 && hum <= 100) {
+          if (!envOnlyMode) {
+            envOnlyMode = true;
+            appendLog('DHT22 aktif tanpa sensor MQ (ADS1115 belum terdeteksi) — suhu & kelembapan tampil live, tidak dicatat ke log.', 'log-info');
+          }
+          liveEnvReadings.push({
+            timestamp: new Date().toLocaleTimeString('id-ID', { hour12: false }),
+            temp, hum, source: 'ESP32'
+          });
+          if (liveEnvReadings.length > 600) liveEnvReadings = liveEnvReadings.slice(-600);
+          updateCards();
+          drawEnvChart();
         }
         return;
       }
