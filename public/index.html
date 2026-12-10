@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MONITORING DASHBOARD — Multi-Gas Sensor Monitoring</title>
+  <title>MONITORING DASHBOARD — E-Nose 5 Sensor MQ (Mutu Telur)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -33,7 +33,10 @@
       --sensor-mq2: #C96B54;
       --sensor-mq3: #6B91A5;
       --sensor-mq4: #D99A22;
+      --sensor-mq135: #8A5A7E;
       --sensor-mq8: #647A53;
+      --sensor-temp: #D4653E;
+      --sensor-hum: #4B89A8;
 
       /* Glassmorphism Tokens */
       --glass-bg: rgba(248, 245, 237, 0.64);
@@ -469,7 +472,7 @@
       box-shadow: 0 0 0 3px rgba(100, 122, 83, 0.16);
     }
 
-    .sample-input { width: 176px; }
+    .sample-input { width: 224px; }
 
     .preset-group {
       display: flex;
@@ -547,6 +550,39 @@
       font-weight: 700;
     }
 
+    .gate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(48, 59, 50, 0.14);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .gate-pill[data-gate="off"] {
+      background: var(--tint-danger);
+      border-color: var(--tint-danger-border);
+      color: var(--terracotta);
+    }
+
+    .gate-pill[data-gate="wait"] {
+      background: var(--tint-yolk);
+      border-color: var(--tint-yolk-border);
+      color: var(--charcoal);
+    }
+
+    .gate-pill[data-gate="ready"] {
+      background: var(--tint-sage);
+      border-color: var(--tint-sage-border);
+      color: var(--sage-hover);
+    }
+
     /* Warning Banner */
     .banner-warn {
       display: none;
@@ -565,23 +601,23 @@
     .banner-warn svg { color: var(--warning); flex-shrink: 0; margin-top: 2px; }
 
     /* ========================================================================
-       Row 2: 4 Equal Glassmorphic Sensor Cards (Matches Template)
+       Row 2: 5 Equal Glassmorphic Sensor Cards (S1-S4 & S6, S5 Kosong)
        ======================================================================== */
     .sensor-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
     }
 
     .sensor-card {
       position: relative;
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 16px 16px 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
-      min-height: 206px;
+      gap: 12px;
+      min-height: 196px;
       text-align: left;
       cursor: pointer;
       overflow: hidden;
@@ -721,7 +757,7 @@
     }
 
     .sensor-value {
-      font-size: 2.15rem;
+      font-size: 1.85rem;
       font-weight: 800;
       color: var(--charcoal);
       font-variant-numeric: tabular-nums;
@@ -729,7 +765,7 @@
     }
 
     .sensor-unit {
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--text-secondary);
     }
@@ -742,8 +778,8 @@
     }
 
     .sparkline-svg {
-      width: 78px;
-      height: 28px;
+      width: 68px;
+      height: 26px;
       display: block;
       overflow: visible;
     }
@@ -791,6 +827,30 @@
 
     .sensor-time {
       color: var(--text-muted);
+    }
+
+    /* ========================================================================
+       Row 2B: Parameter Lingkungan — Suhu (°C) & Kelembapan (%)
+       ======================================================================== */
+    .env-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .env-card {
+      cursor: default;
+      min-height: 172px;
+    }
+
+    .env-chart-stage {
+      height: 230px;
+    }
+
+    canvas#envChart {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     /* ========================================================================
@@ -1420,6 +1480,10 @@
     /* ========================================================================
        Responsive Breakpoints
        ======================================================================== */
+    @media (max-width: 1180px) {
+      .sensor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
     @media (max-width: 1100px) {
       .bottom-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1444,7 +1508,7 @@
     }
 
     @media (max-width: 540px) {
-      .sensor-grid { grid-template-columns: 1fr; }
+      .sensor-grid, .env-grid { grid-template-columns: 1fr; }
       .sensor-card { min-height: 176px; }
       .btn, .field-input, .field-select { min-height: 40px; }
       .relay-controls-grid { grid-template-columns: 1fr 1fr; }
@@ -1466,7 +1530,7 @@
     <!-- ==================== CENTERED HERO HEADER ==================== -->
     <header class="hero-header">
       <h1 class="hero-title">MONITORING DASHBOARD</h1>
-      <p class="hero-subtitle">Multi-Gas Sensor Monitoring: MQ-2, MQ-3, MQ-4, and MQ-8</p>
+      <p class="hero-subtitle">E-Nose Deteksi Mutu Telur: MQ-2, MQ-3, MQ-4, MQ-135, MQ-8 &bull; Suhu (°C) &amp; Kelembapan (%)</p>
 
       <nav class="quick-nav" aria-label="Navigasi bagian dashboard">
         <a href="#sensors" class="is-current">Ringkasan Sensor</a>
@@ -1532,12 +1596,12 @@
       <div class="top-bar-row">
         <div class="bar-group">
           <label class="field-label" for="sampleLabel">Label Sampel:</label>
-          <input id="sampleLabel" class="field-input sample-input" type="text" value="Udara Bersih" placeholder="Misal: Sampel Telur Hari 1" />
+          <input id="sampleLabel" class="field-input sample-input" type="text" value="Udara Bersih" placeholder="Misal: Telur 0-7 Hari - Sampel 1" />
           <div class="preset-group" role="group" aria-label="Preset label sampel">
             <button type="button" class="chip active" data-label="Udara Bersih">Udara Bersih</button>
-            <button type="button" class="chip" data-label="Uji Alkohol">Uji Alkohol</button>
-            <button type="button" class="chip" data-label="Uji Gas LPG">Uji Gas LPG</button>
-            <button type="button" class="chip" data-label="Uji Asap">Uji Asap</button>
+            <button type="button" class="chip" data-label="Telur 0-7 Hari (Segar)">0–7 Hari (Segar)</button>
+            <button type="button" class="chip" data-label="Telur 8-14 Hari (Layak)">8–14 Hari (Layak)</button>
+            <button type="button" class="chip" data-label="Telur >14 Hari (Busuk)">&gt;14 Hari (Busuk)</button>
           </div>
         </div>
 
@@ -1546,6 +1610,10 @@
             <input id="chkRecord" type="checkbox" checked />
             <span>Rekam Otomatis</span>
           </label>
+
+          <div id="logGatePill" class="gate-pill" data-gate="off" title="Data baru masuk ke log & CSV setelah Relay ON minimal 10 detik">
+            <span id="logGateText">Log Dijeda (Relay OFF)</span>
+          </div>
 
           <div class="storage-pill" title="Tersimpan permanen di data/enose_data.json & data/enose_log.csv">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1572,16 +1640,16 @@
       </div>
     </div>
 
-    <!-- ==================== ROW 2: 4 GLASSMORPHIC SENSOR CARDS ==================== -->
-    <section id="sensors" class="sensor-grid reveal" aria-label="Ringkasan Sensor Multi-Gas">
-      <!-- MQ-2 -->
+    <!-- ==================== ROW 2: 5 GLASSMORPHIC SENSOR CARDS ==================== -->
+    <section id="sensors" class="sensor-grid reveal" aria-label="Ringkasan 5 Sensor Multi-Gas">
+      <!-- MQ-2 (S1) -->
       <button type="button" class="sensor-card glass-panel" data-sensor="mq2" style="--sensor-color: var(--sensor-mq2);" aria-pressed="false">
         <div class="sensor-card-head">
           <div>
             <div class="sensor-title-row">
               <span class="sensor-dot" aria-hidden="true"></span>
               <span class="sensor-name">MQ-2</span>
-              <span class="sensor-slot">S3 • ADC1 A2</span>
+              <span class="sensor-slot">S1 • ADC1 A0</span>
             </div>
             <p class="sensor-desc">LPG / Asap</p>
           </div>
@@ -1614,14 +1682,14 @@
         </div>
       </button>
 
-      <!-- MQ-3 -->
+      <!-- MQ-3 (S2) -->
       <button type="button" class="sensor-card glass-panel" data-sensor="mq3" style="--sensor-color: var(--sensor-mq3);" aria-pressed="false">
         <div class="sensor-card-head">
           <div>
             <div class="sensor-title-row">
               <span class="sensor-dot" aria-hidden="true"></span>
               <span class="sensor-name">MQ-3</span>
-              <span class="sensor-slot">S4 • ADC1 A3</span>
+              <span class="sensor-slot">S2 • ADC1 A1</span>
             </div>
             <p class="sensor-desc">Alkohol</p>
           </div>
@@ -1654,14 +1722,14 @@
         </div>
       </button>
 
-      <!-- MQ-4 -->
+      <!-- MQ-4 (S3) -->
       <button type="button" class="sensor-card glass-panel" data-sensor="mq4" style="--sensor-color: var(--sensor-mq4);" aria-pressed="false">
         <div class="sensor-card-head">
           <div>
             <div class="sensor-title-row">
               <span class="sensor-dot" aria-hidden="true"></span>
               <span class="sensor-name">MQ-4</span>
-              <span class="sensor-slot">S6 • ADC2 A1</span>
+              <span class="sensor-slot">S3 • ADC1 A2</span>
             </div>
             <p class="sensor-desc">Metana (CH4)</p>
           </div>
@@ -1694,16 +1762,56 @@
         </div>
       </button>
 
-      <!-- MQ-8 -->
+      <!-- MQ-135 (S4) -->
+      <button type="button" class="sensor-card glass-panel" data-sensor="mq135" style="--sensor-color: var(--sensor-mq135);" aria-pressed="false">
+        <div class="sensor-card-head">
+          <div>
+            <div class="sensor-title-row">
+              <span class="sensor-dot" aria-hidden="true"></span>
+              <span class="sensor-name">MQ-135</span>
+              <span class="sensor-slot">S4 • ADC1 A3</span>
+            </div>
+            <p class="sensor-desc">Amonia (NH3) &amp; TVOC</p>
+          </div>
+          <span id="status-mq135" class="sensor-status" data-state="idle">
+            <span class="sensor-status-dot"></span><span>Menunggu</span>
+          </span>
+        </div>
+
+        <div class="sensor-hero">
+          <div class="sensor-reading">
+            <span id="val-mq135" class="sensor-value">--</span>
+            <span class="sensor-unit">V</span>
+          </div>
+          <div class="sensor-spark-wrap">
+            <svg id="spark-mq135" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
+            <span id="delta-mq135" class="sensor-delta">--</span>
+          </div>
+        </div>
+
+        <div class="sensor-progress" aria-hidden="true">
+          <div id="bar-mq135" class="sensor-progress-fill"></div>
+        </div>
+
+        <div class="sensor-foot">
+          <div class="sensor-minmax">
+            <span id="min-mq135">Min: --</span>
+            <span id="max-mq135">Max: --</span>
+          </div>
+          <span id="time-mq135" class="sensor-time">--:--:--</span>
+        </div>
+      </button>
+
+      <!-- MQ-8 (S6 — S5 Kosong) -->
       <button type="button" class="sensor-card glass-panel" data-sensor="mq8" style="--sensor-color: var(--sensor-mq8);" aria-pressed="false">
         <div class="sensor-card-head">
           <div>
             <div class="sensor-title-row">
               <span class="sensor-dot" aria-hidden="true"></span>
               <span class="sensor-name">MQ-8</span>
-              <span class="sensor-slot">S5 • ADC2 A0</span>
+              <span class="sensor-slot">S6 • ADC2 A1</span>
             </div>
-            <p class="sensor-desc">Hidrogen (H2)</p>
+            <p class="sensor-desc">Hidrogen (H2) • S5 Kosong</p>
           </div>
           <span id="status-mq8" class="sensor-status" data-state="idle">
             <span class="sensor-status-dot"></span><span>Menunggu</span>
@@ -1735,6 +1843,89 @@
       </button>
     </section>
 
+    <!-- ==================== ROW 2B: PARAMETER LINGKUNGAN (SUHU °C & KELEMBAPAN %) ==================== -->
+    <section id="env-sensors" class="env-grid reveal" aria-label="Parameter Lingkungan Suhu dan Kelembapan">
+      <!-- Suhu (°C) -->
+      <div class="sensor-card env-card glass-panel" style="--sensor-color: var(--sensor-temp);">
+        <div class="sensor-card-head">
+          <div>
+            <div class="sensor-title-row">
+              <span class="sensor-dot" aria-hidden="true"></span>
+              <span class="sensor-name">Suhu</span>
+              <span class="sensor-slot">DHT22 • Celcius (°C)</span>
+            </div>
+            <p class="sensor-desc">Suhu Ruang Uji / Chamber</p>
+          </div>
+          <span id="status-temp" class="sensor-status" data-state="idle">
+            <span class="sensor-status-dot"></span><span>Menunggu</span>
+          </span>
+        </div>
+
+        <div class="sensor-hero">
+          <div class="sensor-reading">
+            <span id="val-temp" class="sensor-value">--</span>
+            <span class="sensor-unit">°C</span>
+          </div>
+          <div class="sensor-spark-wrap">
+            <svg id="spark-temp" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
+            <span id="delta-temp" class="sensor-delta">--</span>
+          </div>
+        </div>
+
+        <div class="sensor-progress" aria-hidden="true">
+          <div id="bar-temp" class="sensor-progress-fill"></div>
+        </div>
+
+        <div class="sensor-foot">
+          <div class="sensor-minmax">
+            <span id="min-temp">Min: --</span>
+            <span id="max-temp">Max: --</span>
+          </div>
+          <span id="time-temp" class="sensor-time">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- Kelembapan (%) -->
+      <div class="sensor-card env-card glass-panel" style="--sensor-color: var(--sensor-hum);">
+        <div class="sensor-card-head">
+          <div>
+            <div class="sensor-title-row">
+              <span class="sensor-dot" aria-hidden="true"></span>
+              <span class="sensor-name">Kelembapan</span>
+              <span class="sensor-slot">DHT22 • Persentase (%)</span>
+            </div>
+            <p class="sensor-desc">Kelembapan Relatif (RH%)</p>
+          </div>
+          <span id="status-hum" class="sensor-status" data-state="idle">
+            <span class="sensor-status-dot"></span><span>Menunggu</span>
+          </span>
+        </div>
+
+        <div class="sensor-hero">
+          <div class="sensor-reading">
+            <span id="val-hum" class="sensor-value">--</span>
+            <span class="sensor-unit">%</span>
+          </div>
+          <div class="sensor-spark-wrap">
+            <svg id="spark-hum" class="sparkline-svg" viewBox="0 0 78 28" aria-hidden="true"></svg>
+            <span id="delta-hum" class="sensor-delta">--</span>
+          </div>
+        </div>
+
+        <div class="sensor-progress" aria-hidden="true">
+          <div id="bar-hum" class="sensor-progress-fill"></div>
+        </div>
+
+        <div class="sensor-foot">
+          <div class="sensor-minmax">
+            <span id="min-hum">Min: --</span>
+            <span id="max-hum">Max: --</span>
+          </div>
+          <span id="time-hum" class="sensor-time">--:--:--</span>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== ROW 3: LARGE FULL-WIDTH CHART BLOCK ==================== -->
     <section id="chart-section" class="chart-panel glass-panel-strong reveal" aria-label="Grafik Tegangan Sensor Real-Time">
       <div class="panel-header">
@@ -1746,7 +1937,7 @@
           </div>
           <div>
             <h2 class="panel-title">Grafik Tegangan Sensor Real-Time</h2>
-            <p class="panel-sub">ADS1115 ADC1 (0x48) &amp; ADC2 (0x49) • Klik kartu sensor untuk menyorot garis</p>
+            <p class="panel-sub">ADS1115 ADC1 (0x48: S1–S4) &amp; ADC2 (0x49: S6, S5 kosong) • Klik kartu sensor untuk menyorot garis</p>
           </div>
         </div>
 
@@ -1767,24 +1958,58 @@
       <div class="legend-bar">
         <div class="legend-items" id="chartLegend">
           <button type="button" class="legend-item" data-key="mq2" aria-pressed="true">
-            <span class="legend-swatch" style="background: var(--sensor-mq2);"></span>MQ-2 (S3)
+            <span class="legend-swatch" style="background: var(--sensor-mq2);"></span>MQ-2 (S1)
           </button>
           <button type="button" class="legend-item" data-key="mq3" aria-pressed="true">
-            <span class="legend-swatch" style="background: var(--sensor-mq3);"></span>MQ-3 (S4)
+            <span class="legend-swatch" style="background: var(--sensor-mq3);"></span>MQ-3 (S2)
           </button>
           <button type="button" class="legend-item" data-key="mq4" aria-pressed="true">
-            <span class="legend-swatch" style="background: var(--sensor-mq4);"></span>MQ-4 (S6)
+            <span class="legend-swatch" style="background: var(--sensor-mq4);"></span>MQ-4 (S3)
+          </button>
+          <button type="button" class="legend-item" data-key="mq135" aria-pressed="true">
+            <span class="legend-swatch" style="background: var(--sensor-mq135);"></span>MQ-135 (S4)
           </button>
           <button type="button" class="legend-item" data-key="mq8" aria-pressed="true">
-            <span class="legend-swatch" style="background: var(--sensor-mq8);"></span>MQ-8 (S5)
+            <span class="legend-swatch" style="background: var(--sensor-mq8);"></span>MQ-8 (S6)
           </button>
         </div>
         <span class="legend-hint">Klik legenda untuk menampilkan / menyembunyikan seri</span>
       </div>
 
       <div class="chart-stage">
-        <canvas id="sensorChart" aria-label="Grafik tegangan sensor MQ-2, MQ-3, MQ-4, dan MQ-8"></canvas>
+        <canvas id="sensorChart" aria-label="Grafik tegangan sensor MQ-2, MQ-3, MQ-4, MQ-135, dan MQ-8"></canvas>
         <div id="chartTooltip" class="chart-tooltip" role="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ROW 3B: GRAFIK SUHU (°C) & KELEMBAPAN (%) ==================== -->
+    <section id="env-chart-section" class="chart-panel glass-panel-strong reveal" aria-label="Grafik Suhu dan Kelembapan Real-Time">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <div class="panel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0Z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="panel-title">Grafik Suhu (°C) &amp; Kelembapan (%)</h2>
+            <p class="panel-sub">Sensor DHT22 • Mengikuti rentang data grafik utama</p>
+          </div>
+        </div>
+
+        <div class="legend-items" id="envLegend">
+          <button type="button" class="legend-item" data-env-key="temp" aria-pressed="true">
+            <span class="legend-swatch" style="background: var(--sensor-temp);"></span>Suhu (°C)
+          </button>
+          <button type="button" class="legend-item" data-env-key="hum" aria-pressed="true">
+            <span class="legend-swatch" style="background: var(--sensor-hum);"></span>Kelembapan (%)
+          </button>
+        </div>
+      </div>
+
+      <div class="chart-stage env-chart-stage">
+        <canvas id="envChart" aria-label="Grafik suhu dalam derajat Celcius dan kelembapan dalam persentase"></canvas>
+        <div id="envChartTooltip" class="chart-tooltip" role="tooltip"></div>
       </div>
     </section>
 
@@ -1843,8 +2068,8 @@
               </svg>
             </div>
             <div>
-              <h2 class="panel-title">Kontrol Relay</h2>
-              <p class="panel-sub">Aktuator GPIO ESP32-C3</p>
+              <h2 class="panel-title">Kontrol Relay Pompa</h2>
+              <p class="panel-sub">Pompa Vakum via GPIO ESP32-C3</p>
             </div>
           </div>
         </div>
@@ -1875,7 +2100,7 @@
         </button>
 
         <p class="relay-note">
-          Tutup <strong>Serial Monitor</strong> di Arduino IDE sebelum klik <em>Hubungkan ESP32</em> agar port COM tidak bentrok.
+          Tutup <strong>Serial Monitor</strong> di Arduino IDE sebelum klik <em>Hubungkan ESP32</em>. Jika pin relay belum diketahui, klik <em>Scan Pin Relay Otomatis</em> lalu catat nomor GPIO saat relay berbunyi klik / pompa menyala.
         </p>
       </div>
 
@@ -1891,10 +2116,13 @@
             </div>
             <div>
               <h2 class="panel-title">Log Serial</h2>
-              <p class="panel-sub">Diagnostik I2C &amp; perintah</p>
+              <p class="panel-sub">Diagnostik I2C, ADS1115 &amp; perintah</p>
             </div>
           </div>
-          <button id="btnClearLog" type="button" class="btn btn-sm">Bersihkan</button>
+          <div class="bar-group">
+            <button id="btnScanAdc" type="button" class="btn btn-sm btn-sage-soft" title="Baca semua 8 channel ADS1115 untuk verifikasi slot S1-S6">Cek ADC</button>
+            <button id="btnClearLog" type="button" class="btn btn-sm">Bersihkan</button>
+          </div>
         </div>
 
         <div id="serialLog" class="serial-log" role="log" aria-live="polite">Menunggu koneksi ESP32 atau Mode Simulasi...</div>
@@ -1979,17 +2207,20 @@
               <th>No</th>
               <th>Waktu</th>
               <th>Label Sampel</th>
-              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq2)"></span>MQ-2 (S3)</span></th>
-              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq3)"></span>MQ-3 (S4)</span></th>
-              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq4)"></span>MQ-4 (S6)</span></th>
-              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq8)"></span>MQ-8 (S5)</span></th>
+              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq2)"></span>MQ-2 (S1)</span></th>
+              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq3)"></span>MQ-3 (S2)</span></th>
+              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq4)"></span>MQ-4 (S3)</span></th>
+              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq135)"></span>MQ-135 (S4)</span></th>
+              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq8)"></span>MQ-8 (S6)</span></th>
+              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-temp)"></span>Suhu (°C)</span></th>
+              <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-hum)"></span>Kelembapan (%)</span></th>
               <th>Relay</th>
               <th>Sumber</th>
             </tr>
           </thead>
           <tbody id="tableBody">
             <tr>
-              <td colspan="9" class="empty-state">
+              <td colspan="12" class="empty-state">
                 <div class="empty-state-inner">
                   <div class="empty-state-title">Belum ada data pengamatan tersimpan</div>
                   <div class="empty-state-desc">Hubungkan ESP32-C3 SuperMini melalui Web Serial atau aktifkan Mode Simulasi untuk mulai merekam pembacaan sensor.</div>
@@ -2013,7 +2244,9 @@
 
   <script>
     // ===================== STATE =====================
+    const RELAY_LOG_DELAY_MS = 10000; // Tunggu 10 detik setelah relay ON sebelum masuk ke log
     let allReadings = [];
+    let liveReadings = [];
     let totalStored = 0;
     let serialPort = null;
     let serialReader = null;
@@ -2021,19 +2254,28 @@
     let isSerialConnected = false;
     let simTimer = null;
     let relayStateLocal = false;
+    let relayOnSince = null;
+    let relayLogNotified = false;
     let selectedSensor = null;
     let lastErrorMessage = '';
     let lastReceiveInfo = { text: 'Menunggu data', state: 'state-muted' };
     let connectedPortLabel = 'Belum dipilih';
     let i2cStatusText = '';
 
-    const visibleSeries = { mq2: true, mq3: true, mq4: true, mq8: true };
+    const visibleSeries = { mq2: true, mq3: true, mq4: true, mq135: true, mq8: true };
     const SERIES_META = [
-      { key: 'mq2', label: 'MQ-2 (S3)', color: '#C96B54' },
-      { key: 'mq3', label: 'MQ-3 (S4)', color: '#6B91A5' },
-      { key: 'mq4', label: 'MQ-4 (S6)', color: '#D99A22' },
-      { key: 'mq8', label: 'MQ-8 (S5)', color: '#647A53' }
+      { key: 'mq2',   label: 'MQ-2 (S1)',   color: '#C96B54' },
+      { key: 'mq3',   label: 'MQ-3 (S2)',   color: '#6B91A5' },
+      { key: 'mq4',   label: 'MQ-4 (S3)',   color: '#D99A22' },
+      { key: 'mq135', label: 'MQ-135 (S4)', color: '#8A5A7E' },
+      { key: 'mq8',   label: 'MQ-8 (S6)',   color: '#647A53' }
     ];
+    const visibleEnvSeries = { temp: true, hum: true };
+    const ENV_META = [
+      { key: 'temp', label: 'Suhu (°C)',       unit: '°C', maxScale: 50,  color: '#D4653E' },
+      { key: 'hum',  label: 'Kelembapan (%)',  unit: '%',  maxScale: 100, color: '#4B89A8' }
+    ];
+    let warnedOldFirmware = false;
 
     // Buffer untuk parser kompatibel sketch versi lama ([S3]..[S6])
     let legacyBuf = {};
@@ -2048,6 +2290,8 @@
     const elBtnSimLabel = document.getElementById('btnSimLabel');
     const elSampleLabel = document.getElementById('sampleLabel');
     const elChkRecord = document.getElementById('chkRecord');
+    const elLogGatePill = document.getElementById('logGatePill');
+    const elLogGateText = document.getElementById('logGateText');
     const elTotalCount = document.getElementById('totalCount');
     const elTableInfo = document.getElementById('tableInfo');
     const elTableBody = document.getElementById('tableBody');
@@ -2071,11 +2315,15 @@
     const elBtnRelayOn = document.getElementById('btnRelayOn');
     const elBtnRelayOff = document.getElementById('btnRelayOff');
     const elBtnScanRelay = document.getElementById('btnScanRelay');
+    const elBtnScanAdc = document.getElementById('btnScanAdc');
 
     const elBtnScrollTop = document.getElementById('btnScrollTop');
     const canvas = document.getElementById('sensorChart');
     const ctx = canvas.getContext('2d');
     const tooltip = document.getElementById('chartTooltip');
+    const envCanvas = document.getElementById('envChart');
+    const envCtx = envCanvas.getContext('2d');
+    const envTooltip = document.getElementById('envChartTooltip');
 
     const supportsWebSerial = 'serial' in navigator;
     if (!supportsWebSerial) {
@@ -2089,6 +2337,19 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function formatVoltText(v) {
+      if (v === null || v === undefined || v === '') return '--';
+      const n = Number(v);
+      return Number.isFinite(n) ? `${n.toFixed(3)} V` : '--';
+    }
+
+    function formatEnvText(v, unit) {
+      if (v === null || v === undefined || v === '') return '--';
+      const n = Number(v);
+      if (!Number.isFinite(n) || n <= -100) return '--';
+      return `${n.toFixed(1)} ${unit}`;
     }
 
     function extractTime(ts) {
@@ -2183,23 +2444,79 @@
       elDevCommState.className = 'device-val ' + lastReceiveInfo.state;
     }
 
+    function syncRelayTimer(isOn) {
+      const nextState = Boolean(isOn);
+      relayStateLocal = nextState;
+      if (nextState) {
+        if (relayOnSince === null) {
+          relayOnSince = Date.now();
+          relayLogNotified = false;
+          appendLog('Relay ON — menunggu 10 detik sebelum data masuk ke log & CSV...', 'log-info');
+        }
+      } else {
+        if (relayOnSince !== null) {
+          appendLog('Relay OFF — perekaman log dijeda.', 'log-info');
+        }
+        relayOnSince = null;
+        relayLogNotified = false;
+      }
+    }
+
+    function getRelayLogGate() {
+      if (!relayStateLocal || relayOnSince === null) {
+        return { allowed: false, state: 'off', remainingSec: Math.ceil(RELAY_LOG_DELAY_MS / 1000) };
+      }
+      const elapsed = Date.now() - relayOnSince;
+      if (elapsed < RELAY_LOG_DELAY_MS) {
+        return {
+          allowed: false,
+          state: 'wait',
+          remainingSec: Math.max(1, Math.ceil((RELAY_LOG_DELAY_MS - elapsed) / 1000))
+        };
+      }
+      return { allowed: true, state: 'ready', remainingSec: 0 };
+    }
+
+    function updateLogGateUI() {
+      if (!elChkRecord.checked) {
+        elLogGatePill.dataset.gate = 'off';
+        elLogGateText.textContent = 'Rekam Otomatis Nonaktif';
+        return;
+      }
+      const gate = getRelayLogGate();
+      elLogGatePill.dataset.gate = gate.state;
+      if (gate.state === 'off') {
+        elLogGateText.textContent = 'Log Dijeda (Relay OFF)';
+      } else if (gate.state === 'wait') {
+        elLogGateText.textContent = `Tunggu Relay ON: ${gate.remainingSec} dtk`;
+      } else {
+        elLogGateText.textContent = 'Log Aktif (Relay ON ≥ 10 dtk)';
+      }
+    }
+
     function updateRelayUI() {
-      elRelayPanel.dataset.available = isSerialConnected ? 'true' : 'false';
-      if (!isSerialConnected) {
+      const canControl = isSerialConnected || Boolean(simTimer);
+      elRelayPanel.dataset.available = canControl ? 'true' : 'false';
+      updateLogGateUI();
+
+      if (!canControl) {
         elRelayStateBox.dataset.relayState = 'unavailable';
         elRelayStateText.textContent = 'Tidak Tersedia';
         elBtnRelayOn.classList.remove('is-active');
         elBtnRelayOff.classList.remove('is-active');
         return;
       }
+      const modeTag = isSerialConnected ? `GPIO ${elRelayPinInput.value}` : 'Simulasi';
       if (relayStateLocal) {
+        const gate = getRelayLogGate();
+        const suffix = gate.state === 'wait' ? ` • Tunggu ${gate.remainingSec} dtk` : ' • Log Aktif';
         elRelayStateBox.dataset.relayState = 'on';
-        elRelayStateText.textContent = `Aktif (ON • GPIO ${elRelayPinInput.value})`;
+        elRelayStateText.textContent = `Aktif (ON • ${modeTag}${suffix})`;
         elBtnRelayOn.classList.add('is-active');
         elBtnRelayOff.classList.remove('is-active');
       } else {
         elRelayStateBox.dataset.relayState = 'off';
-        elRelayStateText.textContent = `Nonaktif (OFF • GPIO ${elRelayPinInput.value})`;
+        elRelayStateText.textContent = `Nonaktif (OFF • ${modeTag} • Log Dijeda)`;
         elBtnRelayOn.classList.remove('is-active');
         elBtnRelayOff.classList.add('is-active');
       }
@@ -2214,7 +2531,6 @@
         totalStored = data.totalCount || 0;
         if (allReadings.length > 0) {
           const latest = allReadings[allReadings.length - 1];
-          relayStateLocal = Boolean(latest.relay);
           lastReceiveInfo = { text: `Tersimpan • ${extractTime(latest.timestamp)}`, state: 'state-info' };
         } else {
           lastReceiveInfo = { text: 'Menunggu data', state: 'state-muted' };
@@ -2228,20 +2544,41 @@
       }
     }
 
+    function pushLiveReading(entry) {
+      liveReadings.push(entry);
+      if (liveReadings.length > 600) {
+        liveReadings = liveReadings.slice(-600);
+      }
+    }
+
     async function saveReadingToStorage(sample) {
-      if (!elChkRecord.checked) {
-        const tempEntry = {
-          id: totalStored + 1,
-          timestamp: new Date().toLocaleTimeString('id-ID', { hour12: false }),
-          ...sample
-        };
-        allReadings.push(tempEntry);
-        lastReceiveInfo = {
-          text: `${sample.source} • ${extractTime(tempEntry.timestamp)}`,
-          state: sample.source === 'ESP32' ? 'state-connected' : 'state-warning'
-        };
+      syncRelayTimer(Boolean(sample.relay));
+      const gate = getRelayLogGate();
+      const nowTime = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      const liveEntry = {
+        id: totalStored + 1,
+        timestamp: nowTime,
+        ...sample
+      };
+
+      // Jangan simpan ke log jika Rekam Otomatis mati, Relay OFF, atau Relay ON < 10 detik
+      if (!elChkRecord.checked || !gate.allowed) {
+        pushLiveReading(liveEntry);
+        if (!elChkRecord.checked) {
+          lastReceiveInfo = { text: `Live (${sample.source}, tidak direkam) • ${nowTime}`, state: 'state-info' };
+        } else if (gate.state === 'off') {
+          lastReceiveInfo = { text: `Live (Relay OFF — log dijeda) • ${nowTime}`, state: 'state-warning' };
+        } else {
+          lastReceiveInfo = { text: `Relay ON — tunggu ${gate.remainingSec} dtk lagi • ${nowTime}`, state: 'state-warning' };
+        }
         updateAllViews();
         return;
+      }
+
+      if (!relayLogNotified) {
+        relayLogNotified = true;
+        appendLog('Relay ON ≥ 10 detik — data mulai dicatat ke log & CSV!', 'log-ok');
+        showToast('Relay ON ≥ 10 detik — data mulai masuk log.');
       }
 
       try {
@@ -2253,9 +2590,10 @@
         const data = await res.json();
         if (data.ok && data.entry) {
           allReadings.push(data.entry);
+          pushLiveReading(data.entry);
           totalStored = data.totalCount;
           lastReceiveInfo = {
-            text: `Diterima (${data.entry.source}) • ${extractTime(data.entry.timestamp)}`,
+            text: `Tercatat (${data.entry.source}) • ${extractTime(data.entry.timestamp)}`,
             state: data.entry.source === 'ESP32' ? 'state-connected' : 'state-warning'
           };
           updateAllViews();
@@ -2272,6 +2610,7 @@
       try {
         await fetch('/api/readings', { method: 'DELETE' });
         allReadings = [];
+        liveReadings = [];
         totalStored = 0;
         lastReceiveInfo = { text: 'Penyimpanan direset', state: 'state-muted' };
         updateAllViews();
@@ -2308,10 +2647,15 @@
         `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6" fill="${color}" />`;
     }
 
+    function getLiveSource() {
+      return liveReadings.length > 0 ? liveReadings : allReadings;
+    }
+
     function updateCards() {
-      const latest = allReadings[allReadings.length - 1];
-      const prev = allReadings.length >= 2 ? allReadings[allReadings.length - 2] : null;
-      const recent = allReadings.slice(-20);
+      const source = getLiveSource();
+      const latest = source[source.length - 1];
+      const prev = source.length >= 2 ? source[source.length - 2] : null;
+      const recent = source.slice(-20);
 
       elHeaderLastUpdate.textContent = latest ? extractTime(latest.timestamp) : '--:--:--';
 
@@ -2339,20 +2683,23 @@
           return;
         }
 
-        const v = Number(latest[key]);
-        const isErr = !Number.isFinite(v) || v < 0;
-        valEl.textContent = Number.isFinite(v) ? v.toFixed(3) : '--';
-        barEl.style.width = isErr ? '0%' : Math.max(0, Math.min(100, (v / 5.0) * 100)).toFixed(1) + '%';
-        timeEl.textContent = extractTime(latest.timestamp);
+        const rawVal = latest[key];
+        const isMissing = rawVal === undefined || rawVal === null || rawVal === '';
+        const v = isMissing ? NaN : Number(rawVal);
+        const isErr = !isMissing && (!Number.isFinite(v) || v < 0);
+        valEl.textContent = (!isMissing && Number.isFinite(v)) ? v.toFixed(3) : '--';
+        barEl.style.width = (isMissing || isErr) ? '0%' : Math.max(0, Math.min(100, (v / 5.0) * 100)).toFixed(1) + '%';
+        timeEl.textContent = isMissing ? '--:--:--' : extractTime(latest.timestamp);
 
         let st = 'stored', lbl = 'Tersimpan';
-        if (isErr) { st = 'error'; lbl = 'Error ADC'; }
+        if (isMissing) { st = 'idle'; lbl = 'Menunggu'; }
+        else if (isErr) { st = 'error'; lbl = 'Error ADC'; }
         else if (isSerialConnected && latest.source === 'ESP32') { st = 'live'; lbl = 'Aktif'; }
         else if (simTimer && latest.source === 'Simulasi') { st = 'sim'; lbl = 'Simulasi'; }
         statusEl.dataset.state = st;
         statusEl.querySelector('span:last-child').textContent = lbl;
 
-        if (prev && !isErr && Number.isFinite(Number(prev[key])) && Number(prev[key]) >= 0) {
+        if (prev && !isMissing && !isErr && prev[key] !== undefined && Number.isFinite(Number(prev[key])) && Number(prev[key]) >= 0) {
           const diff = v - Number(prev[key]);
           if (Math.abs(diff) < 0.0005) {
             deltaEl.textContent = '0.000 V';
@@ -2367,7 +2714,7 @@
         }
 
         let minV = Infinity, maxV = -Infinity;
-        for (const r of allReadings) {
+        for (const r of source) {
           const rv = Number(r[key]);
           if (!Number.isFinite(rv) || rv < 0) continue;
           if (rv < minV) minV = rv;
@@ -2377,6 +2724,75 @@
         maxEl.textContent = maxV > -Infinity ? `Max: ${maxV.toFixed(3)}V` : 'Max: --';
 
         renderSparkline(sparkEl, recent.map((r) => Number(r[key])), color, selectedSensor === key);
+      });
+
+      // Update kartu Suhu (°C) & Kelembapan (%) dari DHT22
+      ENV_META.forEach(({ key, unit, maxScale, color }) => {
+        const valEl = document.getElementById('val-' + key);
+        const barEl = document.getElementById('bar-' + key);
+        const minEl = document.getElementById('min-' + key);
+        const maxEl = document.getElementById('max-' + key);
+        const timeEl = document.getElementById('time-' + key);
+        const deltaEl = document.getElementById('delta-' + key);
+        const statusEl = document.getElementById('status-' + key);
+        const sparkEl = document.getElementById('spark-' + key);
+
+        const validRecent = recent.map((r) => {
+          const rv = Number(r[key]);
+          return (r[key] !== undefined && r[key] !== null && Number.isFinite(rv) && rv > -100) ? rv : NaN;
+        });
+
+        const rawVal = latest ? latest[key] : undefined;
+        const isMissing = rawVal === undefined || rawVal === null || rawVal === '' || Number(rawVal) <= -100;
+        const v = isMissing ? NaN : Number(rawVal);
+
+        if (!latest || isMissing || !Number.isFinite(v)) {
+          valEl.textContent = '--';
+          barEl.style.width = '0%';
+          timeEl.textContent = '--:--:--';
+          deltaEl.textContent = '--';
+          deltaEl.className = 'sensor-delta';
+          statusEl.dataset.state = 'idle';
+          statusEl.querySelector('span:last-child').textContent = 'Menunggu';
+        } else {
+          valEl.textContent = v.toFixed(1);
+          barEl.style.width = Math.max(0, Math.min(100, (v / maxScale) * 100)).toFixed(1) + '%';
+          timeEl.textContent = extractTime(latest.timestamp);
+
+          let st = 'stored', lbl = 'Tersimpan';
+          if (isSerialConnected && latest.source === 'ESP32') { st = 'live'; lbl = 'Aktif'; }
+          else if (simTimer && latest.source === 'Simulasi') { st = 'sim'; lbl = 'Simulasi'; }
+          statusEl.dataset.state = st;
+          statusEl.querySelector('span:last-child').textContent = lbl;
+
+          const prevRaw = prev ? prev[key] : undefined;
+          const prevV = (prevRaw !== undefined && prevRaw !== null && Number(prevRaw) > -100) ? Number(prevRaw) : NaN;
+          if (Number.isFinite(prevV)) {
+            const diff = v - prevV;
+            if (Math.abs(diff) < 0.05) {
+              deltaEl.textContent = `0.0 ${unit}`;
+              deltaEl.className = 'sensor-delta';
+            } else {
+              deltaEl.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(1)} ${unit}`;
+              deltaEl.className = 'sensor-delta ' + (diff > 0 ? 'up' : 'down');
+            }
+          } else {
+            deltaEl.textContent = '--';
+            deltaEl.className = 'sensor-delta';
+          }
+        }
+
+        let minV = Infinity, maxV = -Infinity;
+        for (const r of source) {
+          if (r[key] === undefined || r[key] === null || r[key] === '') continue;
+          const rv = Number(r[key]);
+          if (!Number.isFinite(rv) || rv <= -100) continue;
+          if (rv < minV) minV = rv;
+          if (rv > maxV) maxV = rv;
+        }
+        minEl.textContent = minV < Infinity ? `Min: ${minV.toFixed(1)} ${unit}` : 'Min: --';
+        maxEl.textContent = maxV > -Infinity ? `Max: ${maxV.toFixed(1)} ${unit}` : 'Max: --';
+        renderSparkline(sparkEl, validRecent, color, false);
       });
     }
 
@@ -2410,7 +2826,7 @@
 
       if (allReadings.length === 0) {
         elTableBody.innerHTML = `
-          <tr><td colspan="9" class="empty-state">
+          <tr><td colspan="12" class="empty-state">
             <div class="empty-state-inner">
               <div class="empty-state-title">Belum ada data pengamatan tersimpan</div>
               <div class="empty-state-desc">Hubungkan ESP32-C3 SuperMini melalui Web Serial atau aktifkan Mode Simulasi untuk mulai merekam pembacaan sensor.</div>
@@ -2421,7 +2837,7 @@
 
       if (filtered.length === 0) {
         elTableBody.innerHTML = `
-          <tr><td colspan="9" class="empty-state">
+          <tr><td colspan="12" class="empty-state">
             <div class="empty-state-inner">
               <div class="empty-state-title">Tidak ada data yang cocok dengan filter</div>
               <div class="empty-state-desc">Ubah kata kunci pencarian atau pilih sumber data lain.</div>
@@ -2436,10 +2852,13 @@
           <td class="cell-id">#${r.id}</td>
           <td class="cell-time">${escapeHtml(r.timestamp)}</td>
           <td class="cell-label">${escapeHtml(r.label)}</td>
-          <td class="col-num cell-volt" style="color:var(--sensor-mq2);">${Number(r.mq2).toFixed(3)} V</td>
-          <td class="col-num cell-volt" style="color:var(--sensor-mq3);">${Number(r.mq3).toFixed(3)} V</td>
-          <td class="col-num cell-volt" style="color:var(--sensor-mq4);">${Number(r.mq4).toFixed(3)} V</td>
-          <td class="col-num cell-volt" style="color:var(--sensor-mq8);">${Number(r.mq8).toFixed(3)} V</td>
+          <td class="col-num cell-volt" style="color:var(--sensor-mq2);">${formatVoltText(r.mq2)}</td>
+          <td class="col-num cell-volt" style="color:var(--sensor-mq3);">${formatVoltText(r.mq3)}</td>
+          <td class="col-num cell-volt" style="color:var(--sensor-mq4);">${formatVoltText(r.mq4)}</td>
+          <td class="col-num cell-volt" style="color:var(--sensor-mq135);">${formatVoltText(r.mq135)}</td>
+          <td class="col-num cell-volt" style="color:var(--sensor-mq8);">${formatVoltText(r.mq8)}</td>
+          <td class="col-num cell-volt" style="color:var(--sensor-temp);">${formatEnvText(r.temp, '°C')}</td>
+          <td class="col-num cell-volt" style="color:var(--sensor-hum);">${formatEnvText(r.hum, '%')}</td>
           <td><span class="relay-tag ${r.relay ? 'on' : 'off'}">${r.relay ? 'ON' : 'OFF'}</span></td>
           <td class="cell-source">${escapeHtml(r.source || 'ESP32')}</td>
         </tr>
@@ -2452,6 +2871,7 @@
       updateDevicePanel();
       updateRelayUI();
       drawChart();
+      drawEnvChart();
     }
 
     // ===================== PURE CANVAS CHART =====================
@@ -2460,8 +2880,9 @@
     let hoverIdx = -1;
 
     function getChartData() {
+      const source = getLiveSource();
       const win = Number(elChartWindow.value);
-      return win > 0 ? allReadings.slice(-win) : allReadings;
+      return win > 0 ? source.slice(-win) : source;
     }
 
     function drawChart() {
@@ -2676,7 +3097,12 @@
           ${SERIES_META.map((s) => `
             <div class="tooltip-row">
               <span class="tooltip-sensor"><span class="tooltip-dot" style="background:${s.color}"></span>${s.label}</span>
-              <span class="tooltip-val">${Number(r[s.key]).toFixed(3)} V</span>
+              <span class="tooltip-val">${formatVoltText(r[s.key])}</span>
+            </div>`).join('')}
+          ${ENV_META.map((e) => `
+            <div class="tooltip-row">
+              <span class="tooltip-sensor"><span class="tooltip-dot" style="background:${e.color}"></span>${e.label}</span>
+              <span class="tooltip-val">${formatEnvText(r[e.key], e.unit)}</span>
             </div>`).join('')}
         </div>`;
       tooltip.style.display = 'block';
@@ -2691,30 +3117,264 @@
     }, { passive: true });
     canvas.addEventListener('mouseleave', () => { hoverIdx = -1; tooltip.style.display = 'none'; drawChart(); });
     canvas.addEventListener('touchend', () => { hoverIdx = -1; tooltip.style.display = 'none'; drawChart(); });
-    window.addEventListener('resize', drawChart);
+
+    // ===================== GRAFIK LINGKUNGAN (SUHU °C & KELEMBAPAN %) =====================
+    let envChartPoints = [];
+    let envHoverIdx = -1;
+
+    function drawEnvChart() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = envCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      envCanvas.width = Math.round(rect.width * dpr);
+      envCanvas.height = Math.round(rect.height * dpr);
+      envCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const W = rect.width;
+      const H = rect.height;
+      const pad = chartPad;
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      envCtx.clearRect(0, 0, W, H);
+      envCtx.fillStyle = '#FFFFFF';
+      envCtx.fillRect(pad.left, pad.top, plotW, plotH);
+
+      const data = getChartData();
+      envChartPoints = data;
+
+      const hasAnyEnv = data.some((r) =>
+        (r.temp !== undefined && Number.isFinite(Number(r.temp)) && Number(r.temp) > -100) ||
+        (r.hum !== undefined && Number.isFinite(Number(r.hum)) && Number(r.hum) >= 0)
+      );
+
+      let yMin = 0, yMax = 100;
+      if (elYScaleMode.value === 'auto' && hasAnyEnv) {
+        let lo = Infinity, hi = -Infinity;
+        for (const r of data) {
+          for (const s of ENV_META) {
+            if (!visibleEnvSeries[s.key]) continue;
+            const v = Number(r[s.key]);
+            if (r[s.key] === undefined || r[s.key] === null || !Number.isFinite(v) || v <= -100) continue;
+            if (v < lo) lo = v;
+            if (v > hi) hi = v;
+          }
+        }
+        if (lo < Infinity) {
+          const margin = Math.max(3, (hi - lo) * 0.16);
+          yMin = Math.max(0, lo - margin);
+          yMax = Math.min(100, hi + margin);
+        }
+      }
+
+      envCtx.font = '11px Inter, Segoe UI, sans-serif';
+      envCtx.textAlign = 'right';
+      envCtx.textBaseline = 'middle';
+      const ySteps = 4;
+      for (let i = 0; i <= ySteps; i++) {
+        const t = i / ySteps;
+        const y = pad.top + plotH * (1 - t);
+        const val = yMin + (yMax - yMin) * t;
+        envCtx.strokeStyle = i === 0 ? '#E5E0D5' : 'rgba(229, 224, 213, 0.75)';
+        envCtx.lineWidth = 1;
+        envCtx.beginPath();
+        envCtx.moveTo(pad.left, y);
+        envCtx.lineTo(W - pad.right, y);
+        envCtx.stroke();
+        envCtx.fillStyle = '#73776D';
+        envCtx.fillText(val.toFixed(0), pad.left - 10, y);
+      }
+
+      envCtx.strokeStyle = '#E5E0D5';
+      envCtx.lineWidth = 1;
+      envCtx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+      envCtx.save();
+      envCtx.translate(15, pad.top + plotH / 2);
+      envCtx.rotate(-Math.PI / 2);
+      envCtx.textAlign = 'center';
+      envCtx.textBaseline = 'middle';
+      envCtx.font = '600 11px Inter, Segoe UI, sans-serif';
+      envCtx.fillStyle = '#73776D';
+      envCtx.fillText('°C / %', 0, 0);
+      envCtx.restore();
+
+      envCtx.textAlign = 'center';
+      envCtx.textBaseline = 'bottom';
+      envCtx.font = '600 11px Inter, Segoe UI, sans-serif';
+      envCtx.fillStyle = '#73776D';
+      envCtx.fillText('Waktu Pengamatan', pad.left + plotW / 2, H - 5);
+
+      if (!hasAnyEnv) {
+        envCtx.fillStyle = '#73776D';
+        envCtx.font = '500 12.5px Inter, Segoe UI, sans-serif';
+        envCtx.textAlign = 'center';
+        envCtx.textBaseline = 'middle';
+        envCtx.fillText('Menunggu data Suhu (°C) & Kelembapan (%) dari DHT22 atau Mode Simulasi.', pad.left + plotW / 2, pad.top + plotH / 2);
+        return;
+      }
+
+      const xFor = (i) => data.length === 1
+        ? pad.left + plotW / 2
+        : pad.left + (i / (data.length - 1)) * plotW;
+      const yFor = (v) => pad.top + plotH * (1 - (v - yMin) / (yMax - yMin || 1));
+
+      const xTicks = Math.min(6, data.length);
+      envCtx.textAlign = 'center';
+      envCtx.textBaseline = 'top';
+      envCtx.font = '10.5px Inter, Segoe UI, sans-serif';
+      for (let t = 0; t < xTicks; t++) {
+        const idx = xTicks === 1 ? 0 : Math.round((t / (xTicks - 1)) * (data.length - 1));
+        const x = xFor(idx);
+        if (t > 0 && t < xTicks - 1) {
+          envCtx.strokeStyle = 'rgba(229, 224, 213, 0.55)';
+          envCtx.beginPath();
+          envCtx.moveTo(x, pad.top);
+          envCtx.lineTo(x, pad.top + plotH);
+          envCtx.stroke();
+        }
+        envCtx.fillStyle = '#73776D';
+        envCtx.fillText(extractTime(data[idx].timestamp), x, pad.top + plotH + 7);
+      }
+
+      envCtx.save();
+      envCtx.beginPath();
+      envCtx.rect(pad.left, pad.top, plotW, plotH);
+      envCtx.clip();
+
+      for (const s of ENV_META) {
+        if (!visibleEnvSeries[s.key]) continue;
+        envCtx.strokeStyle = s.color;
+        envCtx.lineWidth = 2.2;
+        envCtx.lineJoin = 'round';
+        envCtx.lineCap = 'round';
+        envCtx.beginPath();
+        let started = false;
+        let lastValid = null;
+        data.forEach((r, i) => {
+          const raw = r[s.key];
+          const v = Number(raw);
+          if (raw === undefined || raw === null || raw === '' || !Number.isFinite(v) || v <= -100) {
+            started = false;
+            return;
+          }
+          const x = xFor(i), y = yFor(v);
+          if (!started) { envCtx.moveTo(x, y); started = true; }
+          else envCtx.lineTo(x, y);
+          lastValid = [x, y];
+        });
+        envCtx.stroke();
+        if (lastValid) {
+          envCtx.fillStyle = s.color;
+          envCtx.beginPath();
+          envCtx.arc(lastValid[0], lastValid[1], 3.6, 0, Math.PI * 2);
+          envCtx.fill();
+          envCtx.strokeStyle = '#FFFFFF';
+          envCtx.lineWidth = 1.5;
+          envCtx.stroke();
+        }
+      }
+
+      if (envHoverIdx >= 0 && envHoverIdx < data.length) {
+        const hx = xFor(envHoverIdx);
+        envCtx.strokeStyle = 'rgba(115, 119, 109, 0.45)';
+        envCtx.setLineDash([4, 4]);
+        envCtx.lineWidth = 1;
+        envCtx.beginPath();
+        envCtx.moveTo(hx, pad.top);
+        envCtx.lineTo(hx, pad.top + plotH);
+        envCtx.stroke();
+        envCtx.setLineDash([]);
+
+        const r = data[envHoverIdx];
+        for (const s of ENV_META) {
+          if (!visibleEnvSeries[s.key]) continue;
+          const v = Number(r[s.key]);
+          if (r[s.key] === undefined || r[s.key] === null || !Number.isFinite(v) || v <= -100) continue;
+          envCtx.fillStyle = s.color;
+          envCtx.beginPath();
+          envCtx.arc(hx, yFor(v), 4.8, 0, Math.PI * 2);
+          envCtx.fill();
+          envCtx.strokeStyle = '#FFFFFF';
+          envCtx.lineWidth = 1.75;
+          envCtx.stroke();
+        }
+      }
+      envCtx.restore();
+    }
+
+    function handleEnvChartPointer(clientX) {
+      if (envChartPoints.length === 0) return;
+      const rect = envCanvas.getBoundingClientRect();
+      const mx = clientX - rect.left;
+      const plotW = rect.width - chartPad.left - chartPad.right;
+      const ratio = Math.max(0, Math.min(1, (mx - chartPad.left) / (plotW || 1)));
+      envHoverIdx = Math.round(ratio * (envChartPoints.length - 1));
+      const r = envChartPoints[envHoverIdx];
+      drawEnvChart();
+
+      envTooltip.innerHTML = `
+        <div class="tooltip-head">#${r.id} &bull; ${escapeHtml(r.timestamp)}</div>
+        <div class="tooltip-label">Sampel: ${escapeHtml(r.label)}</div>
+        <div class="tooltip-rows">
+          ${ENV_META.map((s) => `
+            <div class="tooltip-row">
+              <span class="tooltip-sensor"><span class="tooltip-dot" style="background:${s.color}"></span>${s.label}</span>
+              <span class="tooltip-val">${formatEnvText(r[s.key], s.unit)}</span>
+            </div>`).join('')}
+        </div>`;
+      envTooltip.style.display = 'block';
+      const tipX = mx + 16 + envTooltip.offsetWidth > rect.width ? mx - envTooltip.offsetWidth - 16 : mx + 16;
+      envTooltip.style.left = Math.max(8, tipX) + 'px';
+      envTooltip.style.top = '12px';
+    }
+
+    envCanvas.addEventListener('mousemove', (e) => handleEnvChartPointer(e.clientX));
+    envCanvas.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length) handleEnvChartPointer(e.touches[0].clientX);
+    }, { passive: true });
+    envCanvas.addEventListener('mouseleave', () => { envHoverIdx = -1; envTooltip.style.display = 'none'; drawEnvChart(); });
+    envCanvas.addEventListener('touchend', () => { envHoverIdx = -1; envTooltip.style.display = 'none'; drawEnvChart(); });
+
+    window.addEventListener('resize', () => { drawChart(); drawEnvChart(); });
 
     // ===================== SERIAL PARSER =====================
     function processSerialLine(rawLine) {
       const line = rawLine.trim();
       if (!line) return;
 
-      // Format baru: DATA,mq2,mq3,mq8,mq4,relay
+      // Format 5-MQ baru: DATA,mq2,mq3,mq4,mq135,mq8,relay[,temp,hum]
       if (line.startsWith('DATA,')) {
         const parts = line.split(',');
-        if (parts.length >= 5) {
+        if (parts.length >= 7) {
+          warnedOldFirmware = false;
           const mq2 = parseFloat(parts[1]);
           const mq3 = parseFloat(parts[2]);
-          const mq8 = parseFloat(parts[3]);
-          const mq4 = parseFloat(parts[4]);
-          const relay = parts[5] ? parts[5].trim() === '1' : relayStateLocal;
+          const mq4 = parseFloat(parts[3]);
+          const mq135 = parseFloat(parts[4]);
+          const mq8 = parseFloat(parts[5]);
+          const relay = parts[6] ? parts[6].trim() === '1' : relayStateLocal;
           relayStateLocal = relay;
-          if (![mq2, mq3, mq8, mq4].some(Number.isNaN)) {
-            saveReadingToStorage({
+          if (![mq2, mq3, mq4, mq135, mq8].some(Number.isNaN)) {
+            const payload = {
               label: elSampleLabel.value || 'Pengamatan',
-              mq2, mq3, mq8, mq4, relay,
+              mq2, mq3, mq4, mq135, mq8, relay,
               source: 'ESP32'
-            });
+            };
+            // Parse data DHT22 (Suhu °C & Kelembapan %) jika tersedia dari ESP32
+            if (parts.length >= 9) {
+              const temp = parseFloat(parts[7]);
+              const hum = parseFloat(parts[8]);
+              if (Number.isFinite(temp) && temp > -100) payload.temp = temp;
+              if (Number.isFinite(hum) && hum >= 0 && hum <= 100) payload.hum = hum;
+            }
+            saveReadingToStorage(payload);
           }
+        } else if (parts.length === 6 && !warnedOldFirmware) {
+          warnedOldFirmware = true;
+          appendLog('Format 4 sensor lama terdeteksi! Upload enose_esp32c3.ino terbaru untuk membaca 5 sensor (termasuk MQ-135).', 'log-err');
+          showToast('Upload kode enose_esp32c3.ino terbaru ke ESP32 terlebih dahulu.');
         }
         return;
       }
@@ -2727,29 +3387,32 @@
         const relayMatch = infoText.match(/Relay GPIO\s+(\d+)\s*=\s*(ON|OFF)/i);
         if (relayMatch) {
           elRelayPinInput.value = relayMatch[1];
-          relayStateLocal = relayMatch[2].toUpperCase() === 'ON';
+          syncRelayTimer(relayMatch[2].toUpperCase() === 'ON');
           updateRelayUI();
         }
         return;
       }
 
-      // Kompatibilitas otomatis dengan sketch sebelumnya ([S3]..[S6])
+      // Kompatibilitas fallback format teks lama
       const m2 = line.match(/MQ-2[^:]*:\s*([0-9.]+)/i);
       const m3 = line.match(/MQ-3[^:]*:\s*([0-9.]+)/i);
-      const m8 = line.match(/MQ-8[^:]*:\s*([0-9.]+)/i);
       const m4 = line.match(/MQ-4[^:]*:\s*([0-9.]+)/i);
+      const m135 = line.match(/MQ-135[^:]*:\s*([0-9.]+)/i);
+      const m8 = line.match(/MQ-8[^:]*:\s*([0-9.]+)/i);
       if (m2) legacyBuf.mq2 = parseFloat(m2[1]);
       if (m3) legacyBuf.mq3 = parseFloat(m3[1]);
-      if (m8) legacyBuf.mq8 = parseFloat(m8[1]);
-      if (m4) {
-        legacyBuf.mq4 = parseFloat(m4[1]);
-        if (legacyBuf.mq2 !== undefined && legacyBuf.mq3 !== undefined && legacyBuf.mq8 !== undefined) {
+      if (m4) legacyBuf.mq4 = parseFloat(m4[1]);
+      if (m135) legacyBuf.mq135 = parseFloat(m135[1]);
+      if (m8) {
+        legacyBuf.mq8 = parseFloat(m8[1]);
+        if (legacyBuf.mq2 !== undefined && legacyBuf.mq3 !== undefined && legacyBuf.mq4 !== undefined && legacyBuf.mq135 !== undefined) {
           saveReadingToStorage({
             label: elSampleLabel.value || 'Pengamatan',
             mq2: legacyBuf.mq2,
             mq3: legacyBuf.mq3,
-            mq8: legacyBuf.mq8,
             mq4: legacyBuf.mq4,
+            mq135: legacyBuf.mq135,
+            mq8: legacyBuf.mq8,
             relay: relayStateLocal,
             source: 'ESP32'
           });
@@ -2846,6 +3509,7 @@
       serialPort = null;
       connectedPortLabel = 'Belum dipilih';
       i2cStatusText = '';
+      syncRelayTimer(false);
       elBtnConnect.classList.remove('is-connected');
       elBtnConnectLabel.textContent = 'Hubungkan ESP32 (COM)';
       if (!preserveError) {
@@ -2879,8 +3543,11 @@
           label: elSampleLabel.value || 'Simulasi',
           mq2: +(2.74 + drift + (Math.random() - 0.5) * 0.04).toFixed(3),
           mq3: +(3.78 + drift * 0.8 + (Math.random() - 0.5) * 0.04).toFixed(3),
-          mq8: +(2.73 - drift * 0.5 + (Math.random() - 0.5) * 0.03).toFixed(3),
           mq4: +(2.66 + drift * 0.6 + (Math.random() - 0.5) * 0.03).toFixed(3),
+          mq135: +(2.18 + drift * 0.9 + (Math.random() - 0.5) * 0.04).toFixed(3),
+          mq8: +(2.73 - drift * 0.5 + (Math.random() - 0.5) * 0.03).toFixed(3),
+          temp: +(28.5 + drift * 4.5 + (Math.random() - 0.5) * 0.3).toFixed(1),
+          hum: +(66.0 - drift * 12.0 + (Math.random() - 0.5) * 0.8).toFixed(1),
           relay: relayStateLocal,
           source: 'Simulasi'
         });
@@ -2888,17 +3555,20 @@
       emitSim();
       simTimer = setInterval(emitSim, 1000);
       updateDevicePanel();
+      updateRelayUI();
     }
 
     function stopSimulation() {
       if (!simTimer) return;
       clearInterval(simTimer);
       simTimer = null;
+      syncRelayTimer(false);
       elBtnSim.classList.remove('is-active');
       elBtnSimLabel.textContent = 'Mode Simulasi';
       if (!isSerialConnected) setStatus('', 'ESP32 Terputus');
       appendLog('Mode simulasi dihentikan.', 'log-info');
       updateDevicePanel();
+      updateRelayUI();
       updateCards();
     }
 
@@ -2943,8 +3613,8 @@
     elBtnSim.addEventListener('click', toggleSimulation);
     document.getElementById('btnRefresh').addEventListener('click', () => loadFromStorage(true));
     document.getElementById('btnClear').addEventListener('click', clearStorage);
-    elChartWindow.addEventListener('change', drawChart);
-    elYScaleMode.addEventListener('change', drawChart);
+    elChartWindow.addEventListener('change', () => { drawChart(); drawEnvChart(); });
+    elYScaleMode.addEventListener('change', () => { drawChart(); drawEnvChart(); });
 
     elSampleLabel.addEventListener('input', syncPresetChips);
     document.querySelectorAll('.chip').forEach((chip) => {
@@ -2958,7 +3628,7 @@
       card.addEventListener('click', () => toggleSensorSelection(card.dataset.sensor));
     });
 
-    document.querySelectorAll('.legend-item').forEach((item) => {
+    document.querySelectorAll('#chartLegend .legend-item').forEach((item) => {
       item.addEventListener('click', () => {
         const key = item.dataset.key;
         visibleSeries[key] = !visibleSeries[key];
@@ -2968,20 +3638,54 @@
       });
     });
 
+    document.querySelectorAll('#envLegend .legend-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        const key = item.dataset.envKey;
+        visibleEnvSeries[key] = !visibleEnvSeries[key];
+        item.classList.toggle('hidden-series', !visibleEnvSeries[key]);
+        item.setAttribute('aria-pressed', String(visibleEnvSeries[key]));
+        drawEnvChart();
+      });
+    });
+
     elBtnRelayOn.addEventListener('click', () => {
       const pin = Number(elRelayPinInput.value);
-      relayStateLocal = true;
-      sendSerialCommand(`ON ${pin}`);
+      syncRelayTimer(true);
+      if (isSerialConnected) {
+        sendSerialCommand(`ON ${pin}`);
+      } else if (simTimer) {
+        updateRelayUI();
+      } else {
+        syncRelayTimer(false);
+        showToast('Hubungkan ESP32 atau aktifkan Mode Simulasi terlebih dahulu.');
+      }
     });
 
     elBtnRelayOff.addEventListener('click', () => {
       const pin = Number(elRelayPinInput.value);
-      relayStateLocal = false;
-      sendSerialCommand(`OFF ${pin}`);
+      syncRelayTimer(false);
+      if (isSerialConnected) {
+        sendSerialCommand(`OFF ${pin}`);
+      } else if (simTimer) {
+        updateRelayUI();
+      } else {
+        showToast('Hubungkan ESP32 atau aktifkan Mode Simulasi terlebih dahulu.');
+      }
     });
+
+    elChkRecord.addEventListener('change', updateLogGateUI);
+    setInterval(() => {
+      if (relayStateLocal && relayOnSince !== null) {
+        updateRelayUI();
+      }
+    }, 500);
 
     elBtnScanRelay.addEventListener('click', () => {
       sendSerialCommand('SCAN_RELAY');
+    });
+
+    elBtnScanAdc.addEventListener('click', () => {
+      sendSerialCommand('SCAN_ADC');
     });
 
     elRelayPinInput.addEventListener('change', updateRelayUI);
