@@ -604,9 +604,25 @@
        Row 2: 5 Equal Glassmorphic Sensor Cards (S1-S4 & S6, S5 Kosong)
        ======================================================================== */
     .sensor-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      --cols: 5;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 14px;
+    }
+
+    .sensor-grid > .sensor-card {
+      flex: 0 0 calc((100% - (var(--cols) - 1) * 14px) / var(--cols));
+      min-width: 0;
+    }
+
+    /* Bagian yang berisi kartu sedang di-hover selalu di depan bagian lain */
+    .sensor-grid, .env-grid {
+      position: relative;
+      z-index: 1;
+    }
+    .sensor-grid:hover, .env-grid:hover {
+      z-index: 60;
     }
 
     .sensor-card {
@@ -621,7 +637,7 @@
       text-align: left;
       cursor: pointer;
       overflow: hidden;
-      transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease), background-color var(--ease);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow var(--ease), border-color var(--ease), background-color var(--ease);
     }
 
     .sensor-card::before {
@@ -635,10 +651,30 @@
       transition: background-color var(--ease), height var(--ease);
     }
 
-    .sensor-card:hover {
-      background: var(--glass-bg-hover);
-      box-shadow: var(--glass-shadow-hover);
-      transform: translateY(-3px);
+    /* Hover: kartu sensor membesar 50% (scale 1.5) di atas kartu lain */
+    .sensor-card {
+      --zoom-dx: 0px;
+      --zoom-dy: 0px;
+      transform-origin: center center;
+      z-index: 1;
+    }
+
+    @media (hover: hover) and (min-width: 541px) {
+      .sensor-card:hover {
+        z-index: 30;
+        transform: translate(var(--zoom-dx), var(--zoom-dy)) scale(1.5);
+        background: rgba(255, 255, 255, 0.97);
+        border-color: var(--tint-yolk-border);
+        box-shadow: 0 0 0 2px var(--tint-yolk), 0 24px 60px rgba(48, 59, 50, 0.22);
+        transition-delay: 80ms;
+      }
+    }
+
+    @media (hover: none), (max-width: 540px) {
+      .sensor-card:hover {
+        background: var(--glass-bg-hover);
+        box-shadow: var(--glass-shadow-hover);
+      }
     }
 
     .sensor-card.is-selected {
@@ -1481,7 +1517,7 @@
        Responsive Breakpoints
        ======================================================================== */
     @media (max-width: 1180px) {
-      .sensor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sensor-grid { --cols: 3; }
     }
 
     @media (max-width: 1100px) {
@@ -1495,7 +1531,7 @@
 
     @media (max-width: 960px) {
       .app-shell { padding: 24px 16px 48px; }
-      .sensor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sensor-grid { --cols: 2; }
     }
 
     @media (max-width: 720px) {
@@ -1508,7 +1544,8 @@
     }
 
     @media (max-width: 540px) {
-      .sensor-grid, .env-grid { grid-template-columns: 1fr; }
+      .sensor-grid { --cols: 1; }
+      .env-grid { grid-template-columns: 1fr; }
       .sensor-card { min-height: 176px; }
       .btn, .field-input, .field-select { min-height: 40px; }
       .relay-controls-grid { grid-template-columns: 1fr 1fr; }
@@ -3638,6 +3675,29 @@
 
     elBtnScrollTop.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+
+    // ===================== KARTU SENSOR MEMBESAR 50% SAAT HOVER =====================
+    // Zoom dari tengah kartu; digeser seperlunya agar kartu besar tidak terpotong tepi layar.
+    const ZOOM = 1.5, EDGE = 10;
+    document.querySelectorAll('.sensor-card').forEach((card) => {
+      card.addEventListener('mouseenter', () => {
+        card.style.setProperty('--zoom-dx', '0px');
+        card.style.setProperty('--zoom-dy', '0px');
+        const r = card.getBoundingClientRect();
+        const vw = document.documentElement.clientWidth;
+        const vh = window.innerHeight;
+        const w = r.width * ZOOM, h = r.height * ZOOM;
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        let dx = 0, dy = 0;
+        if (cx - w / 2 < EDGE) dx = EDGE - (cx - w / 2);
+        else if (cx + w / 2 > vw - EDGE) dx = (vw - EDGE) - (cx + w / 2);
+        if (h > vh - EDGE * 2 || cy - h / 2 < EDGE) dy = EDGE - (cy - h / 2);
+        else if (cy + h / 2 > vh - EDGE) dy = (vh - EDGE) - (cy + h / 2);
+        card.style.setProperty('--zoom-dx', dx + 'px');
+        card.style.setProperty('--zoom-dy', dy + 'px');
+      });
     });
 
     // ===================== EVENTS =====================
