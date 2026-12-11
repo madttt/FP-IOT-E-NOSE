@@ -30,8 +30,12 @@
 //   SCAN_RELAY -> cari pin GPIO relay pompa
 //   ON x / OFF x / RELAY_ON / RELAY_OFF -> kontrol relay
 //
-// Format data ke dashboard (tidak berubah):
-//   DATA,MQ2,MQ3,MQ4,MQ135,MQ8,RELAY
+// Format data ke dashboard:
+//   DATA,MQ2,MQ3,MQ4,MQ135,MQ8,RELAY,TEMP_C,HUM_PCT  (ADS1115 terbaca)
+//   ENV,TEMP_C,HUM_PCT  (ADS1115 belum terdeteksi: hanya DHT22, tiap 2 detik)
+//
+// DHT22 (AM2302): out -> GPIO 4, + -> J2 3V3, - -> pin G ESP32 langsung
+// (GND papan tidak tersambung ke GND ESP32 dari pabrik, lihat docs/HARDWARE_NOTES.md).
 // ============================================================
 
 // ---------------- 1. ALAMAT & CHANNEL ADS1115 ----------------
@@ -55,7 +59,7 @@ const int CANDIDATE_PINS[] = {8, 9, 6, 7, 4, 5, 20, 21, 2, 3, 0, 1, 10};
 const int NUM_CANDIDATE_PINS = (int)(sizeof(CANDIDATE_PINS) / sizeof(CANDIDATE_PINS[0]));
 
 // ---------------- 3. RELAY POMPA ----------------
-int relayPin = -1;                    // Isi nomor GPIO setelah ketemu lewat SCAN_RELAY
+int relayPin = 10;                    // GPIO 10 = relay pompa (ditemukan 2026-12-10, relay klik)
 const bool RELAY_ACTIVE_LOW = false;  // true jika pompa menyala saat LOW
 bool relayState = false;
 
@@ -76,6 +80,18 @@ bool relayState = false;
   unsigned long lastDhtRead = 0;
   float lastTempC  = -999.0f;
   float lastHumPct = -999.0f;
+
+  // Baca DHT22 bila sudah lewat DHT_INTERVAL_MS (maks 1 bacaan / 2 detik).
+  // Return true jika baru saja dibaca.
+  bool readDhtIfDue(unsigned long now) {
+    if (lastDhtRead != 0 && now - lastDhtRead < DHT_INTERVAL_MS) return false;
+    lastDhtRead = now;
+    float t = dht.readTemperature();
+    float h = dht.readHumidity();
+    if (!isnan(t)) lastTempC = t;
+    if (!isnan(h)) lastHumPct = h;
+    return true;
+  }
 #endif
 // ===================== AKHIR BAGIAN DHT22 ===================
 
@@ -600,6 +616,13 @@ void loop() {
         Serial.printf("INFO,ADS1115 belum terdeteksi (percobaan %lu). Ketik SCAN_I2C untuk diagnostik.\n", retryCount);
       }
     }
+    #if ENABLE_DHT22
+      // Sensor MQ belum bisa dibaca, tapi DHT22 tetap dikirim ke dashboard:
+      //   ENV,TEMP_C,HUM_PCT
+      if (readDhtIfDue(now) && lastTempC > -100.0f && lastHumPct >= 0.0f) {
+        Serial.printf("ENV,%.1f,%.1f\n", lastTempC, lastHumPct);
+      }
+    #endif
     return;
   }
 
@@ -642,13 +665,7 @@ void loop() {
 
   #if ENABLE_DHT22
     // Baca DHT22 maksimal tiap 2 detik agar stabil; kirim nilai terakhir tiap 1 detik
-    if (lastDhtRead == 0 || now - lastDhtRead >= DHT_INTERVAL_MS) {
-      lastDhtRead = now;
-      float t = dht.readTemperature();
-      float h = dht.readHumidity();
-      if (!isnan(t)) lastTempC = t;
-      if (!isnan(h)) lastHumPct = h;
-    }
+    readDhtIfDue(now);
     Serial.printf("DATA,%.3f,%.3f,%.3f,%.3f,%.3f,%d,%.1f,%.1f\n",
                   vMQ2, vMQ3, vMQ4, vMQ135, vMQ8, relayState ? 1 : 0, lastTempC, lastHumPct);
   #else
