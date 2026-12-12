@@ -504,6 +504,76 @@
       color: var(--charcoal);
     }
 
+    .phase-chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(48, 59, 50, 0.14);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+    }
+
+    .phase-chip:hover {
+      background: var(--white);
+      color: var(--charcoal);
+    }
+
+    .phase-chip.active[data-phase="baseline"] {
+      background: var(--info);
+      border-color: var(--info);
+      color: var(--white);
+    }
+
+    .phase-chip.active[data-phase="sampling"] {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: var(--white);
+    }
+
+    .phase-chip.active[data-phase="flushing"] {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: var(--white);
+    }
+
+    .phase-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: lowercase;
+    }
+
+    .phase-tag.phase-baseline {
+      background: var(--tint-info);
+      border: 1px solid var(--tint-info-border);
+      color: #3E6478;
+    }
+
+    .phase-tag.phase-sampling {
+      background: var(--tint-sage);
+      border: 1px solid var(--tint-sage-border);
+      color: var(--sage-hover);
+    }
+
+    .phase-tag.phase-flushing {
+      background: var(--tint-danger);
+      border: 1px solid var(--tint-danger-border);
+      color: var(--terracotta);
+    }
+
+    .phase-tag.phase-none {
+      background: var(--eggshell);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
     .record-toggle {
       display: inline-flex;
       align-items: center;
@@ -1643,6 +1713,19 @@
         </div>
 
         <div class="bar-group">
+          <span class="field-label">Fase:</span>
+          <div class="preset-group" role="group" aria-label="Pilihan fase pengukuran">
+            <button type="button" class="phase-chip active" data-phase="baseline" aria-pressed="true">baseline</button>
+            <button type="button" class="phase-chip" data-phase="sampling" aria-pressed="false">sampling</button>
+            <button type="button" class="phase-chip" data-phase="flushing" aria-pressed="false">flushing</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-bar-divider" aria-hidden="true"></div>
+
+      <div class="top-bar-row">
+        <div class="bar-group">
           <label class="record-toggle">
             <input id="chkRecord" type="checkbox" checked />
             <span>Rekam Otomatis</span>
@@ -1651,7 +1734,9 @@
           <div id="logGatePill" class="gate-pill" data-gate="off" title="Data baru masuk ke log & CSV setelah Relay ON minimal 10 detik">
             <span id="logGateText">Log Dijeda (Relay OFF)</span>
           </div>
+        </div>
 
+        <div class="bar-group">
           <div class="storage-pill" title="Tersimpan permanen di data/enose_data.json & data/enose_log.csv">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <ellipse cx="12" cy="5" rx="9" ry="3" />
@@ -2223,6 +2308,13 @@
             <input id="filterSearch" class="field-input" type="text" placeholder="Filter label sampel..." aria-label="Filter label sampel" />
           </div>
 
+          <select id="filterPhase" class="field-select" aria-label="Filter fase pengukuran">
+            <option value="all" selected>Semua Fase</option>
+            <option value="baseline">baseline</option>
+            <option value="sampling">sampling</option>
+            <option value="flushing">flushing</option>
+          </select>
+
           <select id="filterSource" class="field-select" aria-label="Filter sumber data">
             <option value="all" selected>Semua Sumber</option>
             <option value="ESP32">ESP32</option>
@@ -2244,6 +2336,7 @@
               <th>No</th>
               <th>Waktu</th>
               <th>Label Sampel</th>
+              <th>Fase</th>
               <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq2)"></span>MQ-2 (S1)</span></th>
               <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq3)"></span>MQ-3 (S2)</span></th>
               <th class="col-num"><span class="th-sensor"><span class="th-dot" style="background:var(--sensor-mq4)"></span>MQ-4 (S3)</span></th>
@@ -2257,7 +2350,7 @@
           </thead>
           <tbody id="tableBody">
             <tr>
-              <td colspan="12" class="empty-state">
+              <td colspan="13" class="empty-state">
                 <div class="empty-state-inner">
                   <div class="empty-state-title">Belum ada data pengamatan tersimpan</div>
                   <div class="empty-state-desc">Hubungkan ESP32-C3 SuperMini melalui Web Serial atau aktifkan Mode Simulasi untuk mulai merekam pembacaan sensor.</div>
@@ -2293,6 +2386,7 @@
     let relayStateLocal = false;
     let relayOnSince = null;
     let relayLogNotified = false;
+    let currentPhase = 'baseline';
     let selectedSensor = null;
     let lastErrorMessage = '';
     let lastReceiveInfo = { text: 'Menunggu data', state: 'state-muted' };
@@ -2340,6 +2434,7 @@
     const elChartWindow = document.getElementById('chartWindow');
     const elYScaleMode = document.getElementById('yScaleMode');
     const elFilterSearch = document.getElementById('filterSearch');
+    const elFilterPhase = document.getElementById('filterPhase');
     const elFilterSource = document.getElementById('filterSource');
     const elBtnResetFilter = document.getElementById('btnResetFilter');
 
@@ -2443,9 +2538,30 @@
 
     function syncPresetChips() {
       const cur = elSampleLabel.value.trim().toLowerCase();
-      document.querySelectorAll('.chip').forEach((chip) => {
+      document.querySelectorAll('.chip[data-label]').forEach((chip) => {
         chip.classList.toggle('active', (chip.dataset.label || '').trim().toLowerCase() === cur);
       });
+    }
+
+    function setPhase(phase, logChange = false) {
+      const normalized = ['baseline', 'sampling', 'flushing'].includes(phase) ? phase : 'baseline';
+      currentPhase = normalized;
+      document.querySelectorAll('.phase-chip[data-phase]').forEach((btn) => {
+        const active = btn.dataset.phase === currentPhase;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      if (logChange) {
+        appendLog(`Fase pengukuran diubah ke: ${currentPhase}`, 'log-info');
+      }
+    }
+
+    function renderPhaseTag(phase) {
+      const p = String(phase || '').trim().toLowerCase();
+      if (p === 'baseline' || p === 'sampling' || p === 'flushing') {
+        return `<span class="phase-tag phase-${p}">${escapeHtml(p)}</span>`;
+      }
+      return `<span class="phase-tag phase-none">--</span>`;
     }
 
     // ===================== DEVICE & RELAY STATUS =====================
@@ -2848,19 +2964,22 @@
       elTotalCount.textContent = `${totalStored} baris`;
 
       const query = (elFilterSearch.value || '').trim().toLowerCase();
+      const ph = elFilterPhase.value || 'all';
       const src = elFilterSource.value || 'all';
-      const isFiltered = query.length > 0 || src !== 'all';
+      const isFiltered = query.length > 0 || ph !== 'all' || src !== 'all';
       elBtnResetFilter.style.display = isFiltered ? 'inline-flex' : 'none';
 
       const filtered = isFiltered
         ? allReadings.filter((r) => {
             const okSrc = src === 'all' || (r.source || 'ESP32') === src;
+            const okPh = ph === 'all' || String(r.phase || '').toLowerCase() === ph;
             const okQ =
               !query ||
               String(r.label || '').toLowerCase().includes(query) ||
+              String(r.phase || '').toLowerCase().includes(query) ||
               String(r.timestamp || '').toLowerCase().includes(query) ||
               String(r.id || '').includes(query);
-            return okSrc && okQ;
+            return okSrc && okPh && okQ;
           })
         : allReadings;
 
@@ -2873,7 +2992,7 @@
 
       if (allReadings.length === 0) {
         elTableBody.innerHTML = `
-          <tr><td colspan="12" class="empty-state">
+          <tr><td colspan="13" class="empty-state">
             <div class="empty-state-inner">
               <div class="empty-state-title">Belum ada data pengamatan tersimpan</div>
               <div class="empty-state-desc">Hubungkan ESP32-C3 SuperMini melalui Web Serial atau aktifkan Mode Simulasi untuk mulai merekam pembacaan sensor.</div>
@@ -2884,10 +3003,10 @@
 
       if (filtered.length === 0) {
         elTableBody.innerHTML = `
-          <tr><td colspan="12" class="empty-state">
+          <tr><td colspan="13" class="empty-state">
             <div class="empty-state-inner">
               <div class="empty-state-title">Tidak ada data yang cocok dengan filter</div>
-              <div class="empty-state-desc">Ubah kata kunci pencarian atau pilih sumber data lain.</div>
+              <div class="empty-state-desc">Ubah kata kunci pencarian atau pilih fase / sumber data lain.</div>
             </div>
           </td></tr>`;
         return;
@@ -2899,6 +3018,7 @@
           <td class="cell-id">#${r.id}</td>
           <td class="cell-time">${escapeHtml(r.timestamp)}</td>
           <td class="cell-label">${escapeHtml(r.label)}</td>
+          <td>${renderPhaseTag(r.phase)}</td>
           <td class="col-num cell-volt" style="color:var(--sensor-mq2);">${formatVoltText(r.mq2)}</td>
           <td class="col-num cell-volt" style="color:var(--sensor-mq3);">${formatVoltText(r.mq3)}</td>
           <td class="col-num cell-volt" style="color:var(--sensor-mq4);">${formatVoltText(r.mq4)}</td>
@@ -3139,7 +3259,7 @@
 
       tooltip.innerHTML = `
         <div class="tooltip-head">#${r.id} &bull; ${escapeHtml(r.timestamp)}</div>
-        <div class="tooltip-label">Sampel: ${escapeHtml(r.label)} (${escapeHtml(r.source || 'ESP32')})</div>
+        <div class="tooltip-label">Sampel: ${escapeHtml(r.label)}${r.phase ? ` &bull; Fase: ${escapeHtml(r.phase)}` : ''} (${escapeHtml(r.source || 'ESP32')})</div>
         <div class="tooltip-rows">
           ${SERIES_META.map((s) => `
             <div class="tooltip-row">
@@ -3363,7 +3483,7 @@
 
       envTooltip.innerHTML = `
         <div class="tooltip-head">#${r.id} &bull; ${escapeHtml(r.timestamp)}</div>
-        <div class="tooltip-label">Sampel: ${escapeHtml(r.label)}</div>
+        <div class="tooltip-label">Sampel: ${escapeHtml(r.label)}${r.phase ? ` &bull; Fase: ${escapeHtml(r.phase)}` : ''}</div>
         <div class="tooltip-rows">
           ${ENV_META.map((s) => `
             <div class="tooltip-row">
@@ -3407,6 +3527,7 @@
           if (![mq2, mq3, mq4, mq135, mq8].some(Number.isNaN)) {
             const payload = {
               label: elSampleLabel.value || 'Pengamatan',
+              phase: currentPhase,
               mq2, mq3, mq4, mq135, mq8, relay,
               source: 'ESP32'
             };
@@ -3477,6 +3598,7 @@
         if (legacyBuf.mq2 !== undefined && legacyBuf.mq3 !== undefined && legacyBuf.mq4 !== undefined && legacyBuf.mq135 !== undefined) {
           saveReadingToStorage({
             label: elSampleLabel.value || 'Pengamatan',
+            phase: currentPhase,
             mq2: legacyBuf.mq2,
             mq3: legacyBuf.mq3,
             mq4: legacyBuf.mq4,
@@ -3610,6 +3732,7 @@
         const drift = Math.sin(step * 0.25) * 0.12;
         saveReadingToStorage({
           label: elSampleLabel.value || 'Simulasi',
+          phase: currentPhase,
           mq2: +(2.74 + drift + (Math.random() - 0.5) * 0.04).toFixed(3),
           mq3: +(3.78 + drift * 0.8 + (Math.random() - 0.5) * 0.04).toFixed(3),
           mq4: +(2.66 + drift * 0.6 + (Math.random() - 0.5) * 0.03).toFixed(3),
@@ -3709,10 +3832,16 @@
     elYScaleMode.addEventListener('change', () => { drawChart(); drawEnvChart(); });
 
     elSampleLabel.addEventListener('input', syncPresetChips);
-    document.querySelectorAll('.chip').forEach((chip) => {
+    document.querySelectorAll('.chip[data-label]').forEach((chip) => {
       chip.addEventListener('click', () => {
         elSampleLabel.value = chip.dataset.label;
         syncPresetChips();
+      });
+    });
+
+    document.querySelectorAll('.phase-chip[data-phase]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setPhase(btn.dataset.phase, true);
       });
     });
 
@@ -3788,15 +3917,18 @@
     });
 
     elFilterSearch.addEventListener('input', updateTable);
+    elFilterPhase.addEventListener('change', updateTable);
     elFilterSource.addEventListener('change', updateTable);
     elBtnResetFilter.addEventListener('click', () => {
       elFilterSearch.value = '';
+      elFilterPhase.value = 'all';
       elFilterSource.value = 'all';
       updateTable();
     });
 
     // ===================== INIT =====================
     syncPresetChips();
+    setPhase('baseline', false);
     updateDevicePanel();
     updateRelayUI();
     loadFromStorage(false);

@@ -15,9 +15,10 @@ const ENABLE_DHT22_COLUMNS = true;
 
 // Mapping PCB E-NOSE 6 MQ V1.0 (5 Sensor Aktif, S5 Kosong) + DHT22:
 // S1=MQ2, S2=MQ3, S3=MQ4, S4=MQ135, S6=MQ8, DHT22=Suhu (°C) & Kelembapan (%)
+const ALLOWED_PHASES = new Set(['baseline', 'sampling', 'flushing']);
 const CSV_HEADER = ENABLE_DHT22_COLUMNS
-  ? 'No,Waktu,Label_Sampel,MQ2_S1_Volt,MQ3_S2_Volt,MQ4_S3_Volt,MQ135_S4_Volt,MQ8_S6_Volt,Suhu_C,Kelembapan_Persen,Relay,Sumber\n'
-  : 'No,Waktu,Label_Sampel,MQ2_S1_Volt,MQ3_S2_Volt,MQ4_S3_Volt,MQ135_S4_Volt,MQ8_S6_Volt,Relay,Sumber\n';
+  ? 'No,Waktu,Label_Sampel,Fase,MQ2_S1_Volt,MQ3_S2_Volt,MQ4_S3_Volt,MQ135_S4_Volt,MQ8_S6_Volt,Suhu_C,Kelembapan_Persen,Relay,Sumber\n'
+  : 'No,Waktu,Label_Sampel,Fase,MQ2_S1_Volt,MQ3_S2_Volt,MQ4_S3_Volt,MQ135_S4_Volt,MQ8_S6_Volt,Relay,Sumber\n';
 
 function formatNumber(val, decimals = 3) {
   if (val === null || val === undefined || val === '') return '';
@@ -50,6 +51,7 @@ function entryToCsvRow(entry) {
     entry.id,
     escapeCsv(entry.timestamp),
     escapeCsv(entry.label),
+    escapeCsv(entry.phase || ''),
     formatNumber(entry.mq2, 3),
     formatNumber(entry.mq3, 3),
     formatNumber(entry.mq4, 3),
@@ -116,10 +118,13 @@ function saveReadings(readings) {
 function appendReading(payload) {
   const readings = loadReadings();
   const nextId = readings.length > 0 ? readings[readings.length - 1].id + 1 : 1;
+  const rawPhase = String(payload.phase || '').trim().toLowerCase();
+  const phase = ALLOWED_PHASES.has(rawPhase) ? rawPhase : 'baseline';
   const entry = {
     id: nextId,
     timestamp: formatLocalTimestamp(),
     label: String(payload.label || 'Pengamatan').trim().slice(0, 80) || 'Pengamatan',
+    phase,
     mq2: Number(payload.mq2),
     mq3: Number(payload.mq3),
     mq4: Number(payload.mq4),
