@@ -653,6 +653,75 @@
       color: var(--sage-hover);
     }
 
+    .gate-pill[data-gate="paused"] {
+      background: var(--yolk);
+      border-color: var(--warning);
+      color: var(--charcoal);
+      font-weight: 700;
+    }
+
+    .btn-pause {
+      background: var(--tint-yolk);
+      border-color: var(--tint-yolk-border);
+      color: var(--charcoal);
+    }
+    .btn-pause:hover:not(:disabled) {
+      background: var(--yolk);
+      border-color: var(--warning);
+      color: var(--charcoal);
+    }
+    .btn-pause.is-paused {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: var(--white);
+    }
+    .btn-pause.is-paused:hover:not(:disabled) {
+      background: var(--sage-hover);
+      border-color: var(--sage-hover);
+      color: var(--white);
+    }
+
+    .banner-pause {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(242, 193, 78, 0.34);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--warning);
+      color: var(--charcoal);
+      border-radius: var(--radius-md);
+      padding: 13px 18px;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 22px rgba(217, 154, 34, 0.16);
+    }
+    .banner-pause.visible { display: flex; }
+    .banner-pause-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .banner-pause-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--warning);
+      box-shadow: 0 0 0 4px rgba(217, 154, 34, 0.28);
+      flex-shrink: 0;
+    }
+    .banner-pause-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .banner-pause-sub {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
     /* Warning Banner */
     .banner-warn {
       display: none;
@@ -1731,6 +1800,14 @@
             <span>Rekam Otomatis</span>
           </label>
 
+          <button id="btnPauseResume" type="button" class="btn btn-sm btn-pause" aria-pressed="false" title="Pause: jeda pencatatan CSV & matikan relay pompa. Resume: nyalakan relay & lanjutkan ke file CSV yang sama.">
+            <svg id="btnPauseIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" />
+              <rect x="14" y="4" width="4" height="16" />
+            </svg>
+            <span id="btnPauseLabel">Pause</span>
+          </button>
+
           <div id="logGatePill" class="gate-pill" data-gate="off" title="Data baru masuk ke log & CSV setelah Relay ON minimal 10 detik">
             <span id="logGateText">Log Dijeda (Relay OFF)</span>
           </div>
@@ -1749,6 +1826,18 @@
         </div>
       </div>
     </section>
+
+    <!-- Pause Recording Status Banner -->
+    <div id="pauseBanner" class="banner-pause" role="status" aria-live="polite">
+      <div class="banner-pause-left">
+        <span class="banner-pause-dot" aria-hidden="true"></span>
+        <div>
+          <div class="banner-pause-title">PAUSED — Silakan pindahkan selang</div>
+          <div class="banner-pause-sub">Pencatatan CSV dijeda sementara &amp; Relay pompa dimatikan (OFF). Grafik dan angka sensor tetap berjalan real-time. Klik <strong>Resume</strong> untuk menyalakan pompa dan melanjutkan ke file CSV yang sama.</div>
+        </div>
+      </div>
+      <button id="btnResumeBanner" type="button" class="btn btn-sm btn-primary">Resume Perekaman</button>
+    </div>
 
     <!-- Web Serial Unsupported Notice -->
     <div id="serialWarn" class="banner-warn" role="alert">
@@ -2386,6 +2475,7 @@
     let relayStateLocal = false;
     let relayOnSince = null;
     let relayLogNotified = false;
+    let isRecordingPaused = false;
     let currentPhase = 'baseline';
     let selectedSensor = null;
     let lastErrorMessage = '';
@@ -2425,6 +2515,11 @@
     const elBtnSimLabel = document.getElementById('btnSimLabel');
     const elSampleLabel = document.getElementById('sampleLabel');
     const elChkRecord = document.getElementById('chkRecord');
+    const elBtnPauseResume = document.getElementById('btnPauseResume');
+    const elBtnPauseIcon = document.getElementById('btnPauseIcon');
+    const elBtnPauseLabel = document.getElementById('btnPauseLabel');
+    const elPauseBanner = document.getElementById('pauseBanner');
+    const elBtnResumeBanner = document.getElementById('btnResumeBanner');
     const elLogGatePill = document.getElementById('logGatePill');
     const elLogGateText = document.getElementById('logGateText');
     const elTotalCount = document.getElementById('totalCount');
@@ -2635,6 +2730,11 @@
     }
 
     function updateLogGateUI() {
+      if (isRecordingPaused) {
+        elLogGatePill.dataset.gate = 'paused';
+        elLogGateText.textContent = 'PAUSED — Silakan pindahkan selang';
+        return;
+      }
       if (!elChkRecord.checked) {
         elLogGatePill.dataset.gate = 'off';
         elLogGateText.textContent = 'Rekam Otomatis Nonaktif';
@@ -2649,6 +2749,45 @@
       } else {
         elLogGateText.textContent = 'Log Aktif (Relay ON ≥ 10 dtk)';
       }
+    }
+
+    function updatePauseUI() {
+      elPauseBanner.classList.toggle('visible', isRecordingPaused);
+      elBtnPauseResume.classList.toggle('is-paused', isRecordingPaused);
+      elBtnPauseResume.setAttribute('aria-pressed', String(isRecordingPaused));
+      elBtnPauseLabel.textContent = isRecordingPaused ? 'Resume' : 'Pause';
+      elBtnPauseIcon.innerHTML = isRecordingPaused
+        ? '<polygon points="6 4 20 12 6 20 6 4" />'
+        : '<rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" />';
+      updateLogGateUI();
+    }
+
+    async function togglePauseResume() {
+      const pin = Number(elRelayPinInput.value);
+      if (!isRecordingPaused) {
+        // PAUSE: hentikan pencatatan CSV sementara & matikan Relay pompa (OFF)
+        isRecordingPaused = true;
+        syncRelayTimer(false);
+        if (isSerialConnected) {
+          await sendSerialCommand(`OFF ${pin}`);
+        }
+        appendLog('PAUSED — Silakan pindahkan selang (pencatatan CSV dijeda, Relay OFF).', 'log-info');
+        showToast('PAUSED — Silakan pindahkan selang');
+      } else {
+        // RESUME: nyalakan Relay pompa (ON) & lanjutkan pencatatan ke CSV yang sama
+        isRecordingPaused = false;
+        if (isSerialConnected) {
+          syncRelayTimer(true);
+          await sendSerialCommand(`ON ${pin}`);
+        } else if (simTimer) {
+          syncRelayTimer(true);
+        }
+        appendLog('RESUME — Relay ON, melanjutkan pencatatan ke file CSV yang sama.', 'log-ok');
+        showToast('RESUME — Relay ON, melanjutkan perekaman CSV');
+      }
+      updatePauseUI();
+      updateRelayUI();
+      updateDevicePanel();
     }
 
     function updateRelayUI() {
@@ -2718,10 +2857,12 @@
         ...sample
       };
 
-      // Jangan simpan ke log jika Rekam Otomatis mati, Relay OFF, atau Relay ON < 10 detik
-      if (!elChkRecord.checked || !gate.allowed) {
+      // Jangan simpan ke log jika sedang PAUSED, Rekam Otomatis mati, Relay OFF, atau Relay ON < 10 detik
+      if (isRecordingPaused || !elChkRecord.checked || !gate.allowed) {
         pushLiveReading(liveEntry);
-        if (!elChkRecord.checked) {
+        if (isRecordingPaused) {
+          lastReceiveInfo = { text: `PAUSED — Silakan pindahkan selang • ${nowTime}`, state: 'state-warning' };
+        } else if (!elChkRecord.checked) {
           lastReceiveInfo = { text: `Live (${sample.source}, tidak direkam) • ${nowTime}`, state: 'state-info' };
         } else if (gate.state === 'off') {
           lastReceiveInfo = { text: `Live (Relay OFF — log dijeda) • ${nowTime}`, state: 'state-warning' };
@@ -3700,7 +3841,9 @@
       serialPort = null;
       connectedPortLabel = 'Belum dipilih';
       i2cStatusText = '';
+      isRecordingPaused = false;
       syncRelayTimer(false);
+      updatePauseUI();
       elBtnConnect.classList.remove('is-connected');
       elBtnConnectLabel.textContent = 'Hubungkan ESP32 (COM)';
       if (!preserveError) {
@@ -3895,6 +4038,10 @@
     });
 
     elChkRecord.addEventListener('change', updateLogGateUI);
+    elBtnPauseResume.addEventListener('click', togglePauseResume);
+    elBtnResumeBanner.addEventListener('click', () => {
+      if (isRecordingPaused) togglePauseResume();
+    });
     setInterval(() => {
       if (relayStateLocal && relayOnSince !== null) {
         updateRelayUI();
@@ -3929,6 +4076,7 @@
     // ===================== INIT =====================
     syncPresetChips();
     setPhase('baseline', false);
+    updatePauseUI();
     updateDevicePanel();
     updateRelayUI();
     loadFromStorage(false);
